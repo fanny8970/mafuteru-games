@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unscramble the Song ♡</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Trebuchet MS', sans-serif;
+    background:
+        radial-gradient(circle at 10% 15%, #fff 0 3px, transparent 4px),
+        radial-gradient(circle at 85% 75%, #fff 0 4px, transparent 5px),
+        linear-gradient(135deg, #fff7fb, #ffe5f1, #fff0f7);
+    background-size: 90px 90px, 120px 120px, cover;
+    min-height: 100vh;
+    color: #bd7598;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 550px;
+    background: rgba(255,255,255,0.88);
+    border: 3px solid white;
+    border-radius: 30px;
+    padding: 28px;
+    box-shadow: 0 12px 35px rgba(204, 125, 165, 0.18);
+    position: relative;
+    overflow: hidden;
+}
+
+.game-container::before {
+    content: "✦";
+    position: absolute;
+    top: 15px;
+    right: 22px;
+    color: #f4b4d1;
+    font-size: 25px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.cat {
+    width: 105px;
+    height: 105px;
+    object-fit: contain;
+    margin-bottom: 5px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+
+.header h1 {
+    font-size: 25px;
+    color: #d985ae;
+    margin-bottom: 8px;
+}
+
+.header p {
+    font-size: 13px;
+    color: #bd91a8;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.stat-box {
+    flex: 1;
+    background: #fff0f7;
+    border: 1px solid #f8d5e5;
+    border-radius: 15px;
+    padding: 12px 5px;
+    text-align: center;
+}
+
+.stat-box span {
+    display: block;
+    font-size: 11px;
+    color: #bd91a8;
+    margin-bottom: 5px;
+}
+
+.stat-box strong {
+    color: #d47fa5;
+    font-size: 20px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.progress-bar {
+    height: 9px;
+    background: #fce3ef;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 23px;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #eaa5c5, #d47fa5);
+    border-radius: 20px;
+    transition: width .4s;
+}
+
+.question-box {
+    background: linear-gradient(135deg, #fff4f9, #ffe8f2);
+    border: 2px dashed #efbfd5;
+    border-radius: 20px;
+    padding: 22px 12px;
+    text-align: center;
+    margin-bottom: 17px;
+}
+
+.question-box .label {
+    font-size: 12px;
+    margin-bottom: 12px;
+    color: #bd91a8;
+}
+
+.scrambled {
+    font-size: clamp(20px, 5vw, 28px);
+    font-weight: bold;
+    letter-spacing: 4px;
+    color: #d47fa5;
+    overflow-wrap: anywhere;
+}
+
+.hint-box {
+    display: none;
+    background: #fff7e9;
+    border: 1px solid #f5d8aa;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    color: #b58a54;
+    margin-bottom: 15px;
+    animation: appear .3s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.input-area {
+    margin-bottom: 13px;
+}
+
+.input-area input {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #f4c9dc;
+    border-radius: 14px;
+    outline: none;
+    font-size: 15px;
+    color: #bd7598;
+    text-align: center;
+    background: white;
+    transition: .3s;
+}
+
+.input-area input:focus {
+    border-color: #dc91b5;
+    box-shadow: 0 0 0 4px #fce8f1;
+}
+
+.input-area input::placeholder {
+    color: #d9b6c8;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    transition: .25s;
+}
+
+.check-btn {
+    flex: 2;
+    padding: 14px;
+    background: linear-gradient(135deg, #e8a1c2, #d67fa8);
+    color: white;
+    border-radius: 13px;
+    box-shadow: 0 4px 10px #edc2d6;
+}
+
+.hint-btn {
+    flex: 1;
+    padding: 14px;
+    background: #fff0f7;
+    border: 1px solid #f0c8da;
+    color: #ce85a8;
+    border-radius: 13px;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.03);
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+.feedback {
+    min-height: 28px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.success {
+    color: #72b997;
+    animation: pop .4s ease;
+}
+
+.error {
+    color: #e78ba8;
+    animation: shake .4s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-7px); }
+    40%, 80% { transform: translateX(7px); }
+}
+
+@keyframes pop {
+    0% { transform: scale(.8); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.footer {
+    text-align: center;
+    font-size: 11px;
+    color: #d2a2ba;
+    margin-top: 15px;
+}
+
+.result {
+    display: none;
+    text-align: center;
+    padding: 20px 5px;
+}
+
+.result h2 {
+    font-size: 27px;
+    color: #d47fa5;
+    margin: 12px 0;
+}
+
+.final-score {
+    font-size: 48px;
+    font-weight: bold;
+    color: #d47fa5;
+    margin: 18px 0;
+}
+
+.result p {
+    line-height: 1.8;
+    font-size: 14px;
+    color: #bd91a8;
+}
+
+.play-again {
+    margin-top: 22px;
+    padding: 14px 30px;
+    background: linear-gradient(135deg, #e8a1c2, #d67fa8);
+    color: white;
+    border-radius: 14px;
+}
+
+@media(max-width: 450px) {
+    .game-container {
+        padding: 22px 17px;
+    }
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    .cat {
+        width: 90px;
+        height: 90px;
+    }
+
+    .stat-box strong {
+        font-size: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <div id="gameScreen">
+
+        <div class="header">
+            <img class="cat"
+            src="https://placehold.co/150x150/fff0f7/d985ae?text=ฅ^•ﻌ•^ฅ"
+            alt="Cute white cat">
+
+            <h1>Unscramble the Song ♡</h1>
+            <p>Can you guess Mafumafu's songs?</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <span>♡ SCORE</span>
+                <strong id="score">0</strong>
+            </div>
+
+            <div class="stat-box">
+                <span>✧ ATTEMPTS</span>
+                <strong id="attempts">0</strong>
+            </div>
+
+            <div class="stat-box">
+                <span>♪ QUESTION</span>
+                <strong id="number">1/10</strong>
+            </div>
+        </div>
+
+        <div class="progress-info">
+            <span>Game Progress</span>
+            <span id="progressText">0%</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <div class="question-box">
+            <div class="label">✧ UNSCRAMBLE THIS SONG ✧</div>
+            <div class="scrambled" id="scrambled">Loading...</div>
+        </div>
+
+        <div class="hint-box" id="hintBox">
+            💡 <span id="hintText"></span>
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="answer"
+                placeholder="Type the song title here..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="buttons">
+            <button class="check-btn" onclick="checkAnswer()">
+                Check Answer ♡
+            </button>
+
+            <button class="hint-btn" onclick="showHint()">
+                💡 Hint
+            </button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="footer">
+            Made with ♡ for Mafumafu fans
+        </div>
+
+    </div>
+
+    <div class="result" id="resultScreen">
+        <div style="font-size:65px;">🐱</div>
+        <h2>Game Completed!</h2>
+        <p>You've finished all the songs!</p>
+
+        <div class="final-score" id="finalScore">0/100</div>
+
+        <p id="resultMessage"></p>
+
+        <button class="play-again" onclick="restartGame()">
+            Play Again ♡
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+const songs = [
+    {
+        title: "Let's Go Mafumafu",
+        hint: "A song title that mentions Mafumafu himself."
+    },
+    {
+        title: "Onna No Ko Ni Naritai",
+        hint: "A Japanese title about wanting to become a girl."
+    },
+    {
+        title: "Merry Bad End",
+        hint: "A title that combines a cheerful word with a dark ending."
+    },
+    {
+        title: "Rinne Tensei",
+        hint: "A Japanese word related to reincarnation."
+    },
+    {
+        title: "Sacrifice",
+        hint: "An English word meaning giving something up."
+    },
+    {
+        title: "Keitairenwa",
+        hint: "A Japanese word related to mobile phone calls."
+    },
+    {
+        title: "Berserk",
+        hint: "An English word associated with going wild."
+    },
+    {
+        title: "Kuufuku",
+        hint: "A Japanese word meaning hunger."
+    },
+    {
+        title: "Hitomodoki",
+        hint: "A Japanese title that begins with 'Hito'."
+    },
+    {
+        title: "Jailbreak",
+        hint: "An English word related to escaping prison."
+    }
+];
+
+let current = 0;
+let score = 0;
+let attempts = 0;
+let currentAnswer = "";
+let hintUsed = false;
+let locked = false;
+
+function normalize(text) {
+    return text
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+}
+
+function scrambleTitle(title) {
+
+    let words = title.split(" ");
+
+    return words.map(word => {
+
+        if (word.length <= 2) return word;
+
+        let letters = word.split("");
+        let shuffled;
+
+        do {
+            shuffled = [...letters].sort(() => Math.random() - 0.5);
+        } while (shuffled.join("") === word);
+
+        return shuffled.join("");
+
+    }).join("   ");
+}
+
+function loadQuestion() {
+
+    if (current >= songs.length) {
+        finishGame();
+        return;
+    }
+
+    locked = false;
+    hintUsed = false;
+
+    currentAnswer = songs[current].title;
+
+    document.getElementById("scrambled").textContent =
+        scrambleTitle(currentAnswer);
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("attempts").textContent = attempts;
+    document.getElementById("number").textContent =
+        (current + 1) + "/10";
+
+    document.getElementById("progress").style.width =
+        (current / songs.length * 100) + "%";
+
+    document.getElementById("progressText").textContent =
+        Math.round(current / songs.length * 100) + "%";
+
+    document.getElementById("answer").value = "";
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("hintBox").style.display = "none";
+
+    document.getElementById("answer").disabled = false;
+
+    document.querySelector(".check-btn").disabled = false;
+    document.querySelector(".hint-btn").disabled = false;
+}
+
+function showHint() {
+
+    if (hintUsed || locked) return;
+
+    hintUsed = true;
+
+    document.getElementById("hintText").textContent =
+        songs[current].hint;
+
+    document.getElementById("hintBox").style.display = "block";
+}
+
+function checkAnswer() {
+
+    if (locked) return;
+
+    const input = document.getElementById("answer").value.trim();
+    const feedback = document.getElementById("feedback");
+    const box = document.querySelector(".question-box");
+
+    if (input === "") {
+        feedback.textContent = "Please enter your answer first! ♡";
+        feedback.className = "feedback error";
+        return;
+    }
+
+    attempts++;
+
+    if (normalize(input) === normalize(currentAnswer)) {
+
+        locked = true;
+
+        score += hintUsed ? 5 : 10;
+
+        feedback.textContent = "Correct! You're amazing! ♡ ✨";
+        feedback.className = "feedback success";
+
+        box.style.animation = "pop .4s ease";
+
+        document.getElementById("score").textContent = score;
+        document.getElementById("attempts").textContent = attempts;
+
+        document.getElementById("answer").disabled = true;
+        document.querySelector(".check-btn").disabled = true;
+        document.querySelector(".hint-btn").disabled = true;
+
+        setTimeout(() => {
+            current++;
+            loadQuestion();
+        }, 1500);
+
+    } else {
+
+        feedback.textContent = "Oops! Try again, nya~ 🐾";
+        feedback.className = "feedback error";
+
+        box.style.animation = "none";
+        void box.offsetWidth;
+        box.style.animation = "shake .4s ease";
+
+        document.getElementById("attempts").textContent = attempts;
+    }
+}
+
+function finishGame() {
+
+    document.getElementById("gameScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "block";
+
+    document.getElementById("progress").style.width = "100%";
+    document.getElementById("finalScore").textContent = score + "/100";
+
+    let message = "";
+
+    if (score === 100) {
+        message = "Perfect! You're a true Mafumafu expert! ♡";
+    } else if (score >= 70) {
+        message = "Amazing! You know Mafumafu's songs so well! ✨";
+    } else if (score >= 40) {
+        message = "Good job! Keep listening to Mafumafu! ♡";
+    } else {
+        message = "Don't give up! Let's listen to more Mafumafu songs! 🐱";
+    }
+
+    document.getElementById("resultMessage").textContent =
+        message + " Total attempts: " + attempts;
+}
+
+function restartGame() {
+
+    current = 0;
+    score = 0;
+    attempts = 0;
+
+    document.getElementById("gameScreen").style.display = "block";
+    document.getElementById("resultScreen").style.display = "none";
+
+    loadQuestion();
+}
+
+document.getElementById("answer").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        checkAnswer();
+    }
+});
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>

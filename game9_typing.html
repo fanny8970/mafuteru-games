@@ -1,0 +1,748 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mafumafu Typing Challenge ♡</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Trebuchet MS', sans-serif;
+    background: linear-gradient(135deg, #fff4f9, #ffe6f1, #fffafd);
+    color: #bd78a0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game {
+    width: 100%;
+    max-width: 650px;
+    background: white;
+    border: 3px solid #f8d6e6;
+    border-radius: 28px;
+    padding: 25px;
+    box-shadow: 0 12px 35px #eabbd144;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.game::before {
+    content: "♡";
+    position: absolute;
+    top: 12px;
+    left: 20px;
+    font-size: 35px;
+    color: #f8d6e6;
+}
+
+.game::after {
+    content: "✿";
+    position: absolute;
+    bottom: 10px;
+    right: 20px;
+    font-size: 35px;
+    color: #f8d6e6;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: 29px;
+    color: #d58caf;
+    margin: 5px 0;
+}
+
+.subtitle {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #d6a2bc;
+    margin-bottom: 18px;
+}
+
+/* MAFUTERU */
+.cat-area {
+    display: flex;
+    justify-content: center;
+    margin: 10px 0 18px;
+}
+
+.cat {
+    width: 120px;
+    height: 115px;
+    position: relative;
+    animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.ear {
+    position: absolute;
+    width: 37px;
+    height: 43px;
+    background: #f5f1f5;
+    border: 3px solid #d8cbd4;
+    top: 5px;
+    border-radius: 10px 25px 5px 25px;
+    transform: rotate(-15deg);
+}
+
+.ear.left { left: 8px; }
+.ear.right {
+    right: 8px;
+    transform: rotate(15deg) scaleX(-1);
+}
+
+.head {
+    position: absolute;
+    width: 105px;
+    height: 85px;
+    background: #fff;
+    border: 3px solid #d8cbd4;
+    border-radius: 45% 45% 42% 42%;
+    top: 25px;
+    left: 7px;
+    z-index: 2;
+}
+
+.inner {
+    position: absolute;
+    width: 16px;
+    height: 23px;
+    background: #f5c4d9;
+    border-radius: 50%;
+    top: 9px;
+    left: 7px;
+}
+
+.ear.right .inner {
+    left: auto;
+    right: 7px;
+}
+
+.eye {
+    position: absolute;
+    width: 8px;
+    height: 11px;
+    background: #76636d;
+    border-radius: 50%;
+    top: 37px;
+}
+
+.eye.left { left: 25px; }
+.eye.right { right: 25px; }
+
+.nose {
+    position: absolute;
+    width: 8px;
+    height: 6px;
+    background: #e9a4c0;
+    border-radius: 50%;
+    top: 53px;
+    left: 46px;
+}
+
+.mouth {
+    position: absolute;
+    top: 57px;
+    left: 48px;
+    font-size: 12px;
+    color: #a98296;
+}
+
+.blush {
+    position: absolute;
+    width: 15px;
+    height: 7px;
+    background: #ffc9dc;
+    border-radius: 50%;
+    top: 54px;
+}
+
+.blush.left { left: 12px; }
+.blush.right { right: 12px; }
+
+.bow {
+    position: absolute;
+    top: 17px;
+    left: 52px;
+    z-index: 5;
+    font-size: 23px;
+    color: #e99cbe;
+}
+
+/* STATS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.stat {
+    background: #fff2f8;
+    padding: 12px 5px;
+    border-radius: 15px;
+    border: 1px solid #f7dce9;
+}
+
+.stat small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #c999b2;
+}
+
+.stat strong {
+    display: block;
+    font-size: 22px;
+    color: #ce83a9;
+    margin-top: 5px;
+}
+
+/* WORD */
+.word-box {
+    background: #fff7fb;
+    border: 2px dashed #e9b4ce;
+    border-radius: 20px;
+    padding: 22px 10px;
+    margin: 18px 0;
+}
+
+.word-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #cba0b6;
+}
+
+#word {
+    font-family: Georgia, serif;
+    font-size: clamp(24px, 7vw, 35px);
+    font-weight: bold;
+    color: #d17da7;
+    margin-top: 10px;
+    min-height: 42px;
+    overflow-wrap: anywhere;
+}
+
+#message {
+    font-size: 13px;
+    min-height: 20px;
+    margin: 10px;
+    color: #d18cad;
+}
+
+input {
+    width: 100%;
+    border: 2px solid #f0c9db;
+    background: #fffafd;
+    padding: 15px;
+    border-radius: 14px;
+    font-size: 17px;
+    text-align: center;
+    color: #b87598;
+    outline: none;
+    font-family: inherit;
+    transition: .2s;
+}
+
+input:focus {
+    border-color: #dc91b5;
+    box-shadow: 0 0 0 4px #fce8f1;
+}
+
+input::placeholder {
+    color: #d9b6c8;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 17px;
+}
+
+button {
+    border: none;
+    padding: 13px 25px;
+    border-radius: 30px;
+    background: #e9a5c3;
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+    font-family: inherit;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    background: #d989ae;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+.secondary {
+    background: #fff0f7;
+    color: #cb88a9;
+    border: 1px solid #f3d4e3;
+}
+
+.secondary:hover {
+    background: #fce0ec;
+}
+
+.progress {
+    height: 9px;
+    background: #f9e6ef;
+    border-radius: 20px;
+    margin: 17px 0;
+    overflow: hidden;
+}
+
+#progressBar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #f4b6d0, #d98bb4);
+    transition: width 1s linear;
+    border-radius: 20px;
+}
+
+.result {
+    display: none;
+    background: #fff5fa;
+    border: 2px solid #f3d4e3;
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 18px;
+}
+
+.result h2 {
+    font-family: Georgia, serif;
+    color: #d487aa;
+}
+
+.result-score {
+    font-size: 40px;
+    font-weight: bold;
+    color: #d17da7;
+}
+
+.footer {
+    font-size: 11px;
+    color: #d3a7bc;
+    margin-top: 20px;
+}
+
+@media(max-width: 450px) {
+    .game {
+        padding: 18px 14px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .stat strong {
+        font-size: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <h1>♡ Mafumafu Typing ♡</h1>
+    <div class="subtitle">THE SPEED TYPING CHALLENGE</div>
+
+    <div class="cat-area">
+        <div class="cat">
+            <div class="ear left">
+                <div class="inner"></div>
+            </div>
+            <div class="ear right">
+                <div class="inner"></div>
+            </div>
+
+            <div class="head">
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+                <div class="nose"></div>
+                <div class="mouth">ω</div>
+                <div class="blush left"></div>
+                <div class="blush right"></div>
+            </div>
+            <div class="bow">🎀</div>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat">
+            <small>TIME LEFT</small>
+            <strong id="time">30</strong>
+        </div>
+
+        <div class="stat">
+            <small>SCORE</small>
+            <strong id="score">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>BEST SCORE</small>
+            <strong id="best">0</strong>
+        </div>
+    </div>
+
+    <div class="progress">
+        <div id="progressBar"></div>
+    </div>
+
+    <div class="word-box">
+        <div class="word-label">✦ TYPE THIS WORD ✦</div>
+        <div id="word">Ready?</div>
+    </div>
+
+    <div id="message">Let's see how fast you can type! ♡</div>
+
+    <input
+        type="text"
+        id="typing"
+        placeholder="Ketik kata di sini..."
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        disabled
+    >
+
+    <div class="stats">
+        <div class="stat">
+            <small>COMBO</small>
+            <strong id="combo">0 🔥</strong>
+        </div>
+
+        <div class="stat">
+            <small>WORDS</small>
+            <strong id="words">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>ACCURACY</small>
+            <strong id="accuracy">100%</strong>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button id="startBtn" onclick="startGame()">
+            ♡ START GAME
+        </button>
+
+        <button class="secondary" onclick="resetGame()">
+            ↻ RESET
+        </button>
+    </div>
+
+    <div class="result" id="result">
+        <h2>♡ Time's Up! ♡</h2>
+        <p>Your final score</p>
+        <div class="result-score" id="finalScore">0</div>
+        <p id="resultText"></p>
+        <button onclick="startGame()">PLAY AGAIN ♡</button>
+    </div>
+
+    <div class="footer">
+        Made with ♡ for Mafumafu fans
+        <br>
+        Don't forget to have fun with Mafuteru!
+    </div>
+
+</div>
+
+<script>
+
+// WORD DATABASE
+const wordList = [
+    "Mafumafu",
+    "Mafuteru",
+    "Soraru",
+    "After the Rain",
+    "Rinne Tensei",
+    "Sacrifice",
+    "Merry Bad End",
+    "Jigsaw",
+    "Onna no Ko",
+    "Yume",
+    "Hikari",
+    "Sakura",
+    "Kimi",
+    "Neko",
+    "Hello",
+    "Ghost",
+    "Finale",
+    "Kagami",
+    "Sekai",
+    "Yoru",
+    "Iroha",
+    "Shironeko",
+    "Natsuzora",
+    "Lost One",
+    "Hatsune",
+    "Lapis",
+    "Kokoro",
+    "Motto",
+    "I Love",
+    "Natsumatsuri",
+    "Let's Go",
+    "Kuro",
+    "Tenshi",
+    "Shiawase",
+    "Yume Hanabi"
+];
+
+// GAME VARIABLES
+let score = 0;
+let timeLeft = 30;
+let combo = 0;
+let totalWords = 0;
+let mistakes = 0;
+let timeInterval;
+let playing = false;
+let currentWord = "";
+
+let bestScore = Number(
+    localStorage.getItem("mafTypingBest") || 0
+);
+
+document.getElementById("best").textContent = bestScore;
+
+const typing = document.getElementById("typing");
+const wordDisplay = document.getElementById("word");
+const message = document.getElementById("message");
+
+// RANDOM WORD
+function newWord() {
+    let nextWord;
+
+    do {
+        nextWord = wordList[
+            Math.floor(Math.random() * wordList.length)
+        ];
+    } while (nextWord === currentWord);
+
+    currentWord = nextWord;
+    wordDisplay.textContent = currentWord;
+}
+
+// START GAME
+function startGame() {
+
+    clearInterval(timeInterval);
+
+    score = 0;
+    timeLeft = 30;
+    combo = 0;
+    totalWords = 0;
+    mistakes = 0;
+    playing = true;
+
+    document.getElementById("score").textContent = 0;
+    document.getElementById("time").textContent = 30;
+    document.getElementById("combo").textContent = "0 🔥";
+    document.getElementById("words").textContent = 0;
+    document.getElementById("accuracy").textContent = "100%";
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("startBtn").textContent = "♡ PLAYING...";
+
+    typing.disabled = false;
+    typing.value = "";
+    typing.focus();
+
+    message.textContent = "Go go go!! You can do it ♡";
+
+    newWord();
+
+    timeInterval = setInterval(() => {
+
+        timeLeft--;
+
+        document.getElementById("time").textContent = timeLeft;
+
+        document.getElementById("progressBar").style.width =
+            (timeLeft / 30 * 100) + "%";
+
+        if (timeLeft <= 10) {
+            document.getElementById("time").style.color = "#e27c9d";
+        }
+
+        if (timeLeft <= 0) {
+            endGame();
+        }
+
+    }, 1000);
+}
+
+// CHECK INPUT
+typing.addEventListener("input", function() {
+
+    if (!playing) return;
+
+    if (typing.value.trim().toLowerCase() ===
+        currentWord.toLowerCase()) {
+
+        totalWords++;
+        combo++;
+
+        let points = 10 + Math.min(combo - 1, 20) * 2;
+
+        score += points;
+
+        document.getElementById("score").textContent = score;
+        document.getElementById("combo").textContent =
+            combo + " 🔥";
+
+        document.getElementById("words").textContent =
+            totalWords;
+
+        document.getElementById("accuracy").textContent =
+            Math.round(
+                totalWords / (totalWords + mistakes) * 100
+            ) + "%";
+
+        if (combo >= 10) {
+            message.textContent = "AMAZING!! " + combo + " COMBO ✨";
+        } else if (combo >= 5) {
+            message.textContent = "GREAT JOB!! Keep going ♡";
+        } else {
+            message.textContent = "Correct! + " + points + " points 💗";
+        }
+
+        typing.value = "";
+        newWord();
+
+    } else if (
+        typing.value.length >= currentWord.length
+    ) {
+        // Mistakes are counted when the entered text
+        // cannot possibly match the target.
+        if (!currentWord.toLowerCase().startsWith(
+            typing.value.trim().toLowerCase()
+        )) {
+            mistakes++;
+            combo = 0;
+
+            document.getElementById("combo").textContent = "0 🔥";
+
+            document.getElementById("accuracy").textContent =
+                Math.round(
+                    totalWords / (totalWords + mistakes) * 100
+                ) + "%";
+
+            message.textContent = "Oops! Try the next word ♡";
+            typing.value = "";
+        }
+    }
+
+});
+
+// END GAME
+function endGame() {
+
+    clearInterval(timeInterval);
+    playing = false;
+    typing.disabled = true;
+
+    wordDisplay.textContent = "♡ Finished ♡";
+
+    document.getElementById("startBtn").textContent =
+        "♡ PLAY AGAIN";
+
+    if (score > bestScore) {
+        bestScore = score;
+
+        localStorage.setItem(
+            "mafTypingBest",
+            bestScore
+        );
+
+        document.getElementById("best").textContent =
+            bestScore;
+
+        message.textContent = "NEW HIGH SCORE!! 🏆";
+    } else {
+        message.textContent = "Good job! Thanks for playing ♡";
+    }
+
+    document.getElementById("finalScore").textContent = score;
+
+    let resultText = "";
+
+    if (totalWords >= 20) {
+        resultText = "WOW!! You're a typing master! ✨";
+    } else if (totalWords >= 12) {
+        resultText = "Amazing typing skills! 💗";
+    } else if (totalWords >= 6) {
+        resultText = "Great effort! Keep practicing ♡";
+    } else {
+        resultText = "Nice try! Mafuteru believes in you 🐱";
+    }
+
+    document.getElementById("resultText").textContent =
+        totalWords + " words typed · " +
+        mistakes + " mistakes · " +
+        resultText;
+
+    document.getElementById("result").style.display =
+        "block";
+}
+
+// RESET
+function resetGame() {
+
+    clearInterval(timeInterval);
+
+    playing = false;
+    score = 0;
+    timeLeft = 30;
+    combo = 0;
+    totalWords = 0;
+    mistakes = 0;
+    currentWord = "";
+
+    typing.value = "";
+    typing.disabled = true;
+
+    wordDisplay.textContent = "Ready?";
+    message.textContent = "Let's see how fast you can type! ♡";
+
+    document.getElementById("time").textContent = 30;
+    document.getElementById("time").style.color = "#ce83a9";
+    document.getElementById("score").textContent = 0;
+    document.getElementById("combo").textContent = "0 🔥";
+    document.getElementById("words").textContent = 0;
+    document.getElementById("accuracy").textContent = "100%";
+    document.getElementById("progressBar").style.width = "100%";
+
+    document.getElementById("result").style.display = "none";
+    document.getElementById("startBtn").textContent = "♡ START GAME";
+}
+
+</script>
+
+</body>
+</html>

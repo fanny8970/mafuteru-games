@@ -1,0 +1,1035 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spot the Difference ♡</title>
+
+<style>
+:root {
+  --pink: #e995b9;
+  --deep: #c96f9b;
+  --soft: #fff1f7;
+  --line: #f2cddd;
+  --ink: #91647d;
+  --shadow: 0 12px 30px #dca9c333;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 28px 14px 36px;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: var(--ink);
+  text-align: center;
+  background:
+    radial-gradient(circle at 8% 10%, #ffe0ed 0 5%, transparent 5.2%),
+    radial-gradient(circle at 93% 18%, #ffe4ef 0 4%, transparent 4.2%),
+    linear-gradient(145deg, #fff8fb, #ffedf5);
+}
+
+.container {
+  max-width: 1050px;
+  margin: auto;
+}
+
+h1 {
+  font-size: clamp(25px, 4vw, 36px);
+  color: var(--deep);
+  margin: 4px 0 7px;
+}
+
+.subtitle {
+  margin: 0 0 22px;
+  color: #b58ba0;
+  font-size: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+  margin: 0 auto 18px;
+  max-width: 680px;
+}
+
+.stat {
+  background: white;
+  border: 1px solid #f7dce8;
+  border-radius: 17px;
+  padding: 11px 8px;
+  box-shadow: 0 5px 15px #e8bfd133;
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.stat strong {
+  display: block;
+  font-size: 20px;
+  letter-spacing: 0;
+  color: var(--deep);
+  margin-top: 5px;
+}
+
+.game-area {
+  background: #ffffffd9;
+  border: 1px solid #f6dce8;
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.level-title {
+  font-weight: bold;
+  color: #c8799e;
+  font-size: 18px;
+  margin: 0 0 5px;
+}
+
+.instruction {
+  font-size: 13px;
+  color: #b58ba0;
+  margin: 0 0 15px;
+}
+
+.pictures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.picture-box {
+  min-width: 0;
+}
+
+.picture-box p {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.2px;
+  color: #c17b9e;
+  margin: 0 0 8px;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 300 / 260;
+  overflow: hidden;
+  border-radius: 19px;
+  border: 3px solid #f1c8da;
+  background: #ffe8f1;
+  box-shadow: inset 0 0 0 4px #ffffff70;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scene .feedback {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hit-ring {
+  position: absolute;
+  width: 14%;
+  aspect-ratio: 1;
+  border: 3px solid #e56f9f;
+  border-radius: 50%;
+  background: #ffb6d244;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 5px #fff8, 0 0 18px #e56f9f88;
+  pointer-events: none;
+  animation: pop .25s ease-out;
+}
+
+.hit-ring.hint {
+  border-color: #c18bd7;
+  background: #e9c9f455;
+  animation: pulse .9s infinite;
+}
+
+@keyframes pop {
+  from {
+    transform: translate(-50%, -50%) scale(.5);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: .4;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+}
+
+.progress-bg {
+  height: 10px;
+  background: #f8e0eb;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 18px 0 0;
+}
+
+.progress {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #f2a9c8, #d982ab);
+  border-radius: 20px;
+  transition: width .25s;
+}
+
+#message {
+  min-height: 25px;
+  margin: 14px 0 2px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #bd7c9d;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+button {
+  border: 0;
+  border-radius: 24px;
+  padding: 11px 21px;
+  background: var(--pink);
+  color: white;
+  font: bold 13px "Trebuchet MS", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 10px #e6a8c355;
+  transition: .18s;
+}
+
+button:hover {
+  background: var(--deep);
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.footer {
+  font-size: 12px;
+  color: #c49aaf;
+  margin: 18px 0 0;
+}
+
+@media(max-width:620px) {
+  body {
+    padding: 20px 9px 28px;
+  }
+
+  .game-area {
+    padding: 12px 9px;
+    border-radius: 20px;
+  }
+
+  .pictures {
+    gap: 8px;
+  }
+
+  .scene {
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
+  .picture-box p {
+    font-size: 10px;
+    letter-spacing: .5px;
+  }
+
+  .stats {
+    gap: 7px;
+  }
+
+  .stat {
+    padding: 9px 4px;
+    border-radius: 13px;
+    font-size: 9px;
+  }
+
+  .stat strong {
+    font-size: 17px;
+  }
+
+  .level-title {
+    font-size: 16px;
+  }
+
+  button {
+    padding: 10px 15px;
+    font-size: 12px;
+  }
+}
+
+@media(max-width:360px) {
+  .pictures {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .scene {
+    aspect-ratio: 300 / 230;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>♡ Spot the Difference ♡</h1>
+  <p class="subtitle">
+    Find all the little differences with Mafuteru!
+  </p>
+
+  <div class="stats">
+
+    <div class="stat">
+      LEVEL
+      <strong id="level">1 / 3</strong>
+    </div>
+
+    <div class="stat">
+      FOUND
+      <strong id="found">0 / 5</strong>
+    </div>
+
+    <div class="stat">
+      TIME
+      <strong id="timer">00:00</strong>
+    </div>
+
+    <div class="stat">
+      SCORE
+      <strong id="score">0</strong>
+    </div>
+
+  </div>
+
+  <main class="game-area">
+
+    <div class="level-title" id="levelTitle">
+      🌷 Mafuteru's Sweet Garden
+    </div>
+
+    <p class="instruction">
+      Klik langsung pada benda yang terlihat berbeda di gambar sebelah kanan ♡
+    </p>
+
+    <div class="pictures">
+
+      <section class="picture-box">
+        <p>♡ ORIGINAL</p>
+        <div class="scene" id="scene1"></div>
+      </section>
+
+      <section class="picture-box">
+        <p>♡ FIND DIFFERENCES</p>
+        <div class="scene" id="scene2"></div>
+      </section>
+
+    </div>
+
+    <div class="progress-bg">
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="message" aria-live="polite">
+      Find 5 differences! Good luck ♡
+    </div>
+
+    <div class="controls">
+
+      <button id="hintBtn" type="button">
+        ♡ Hint
+      </button>
+
+      <button id="restartBtn" type="button">
+        ↻ Restart
+      </button>
+
+      <button id="nextBtn" type="button" disabled>
+        Next Level →
+      </button>
+
+    </div>
+
+  </main>
+
+  <p class="footer">
+    Made with love ♡ for Mafumafu fans
+  </p>
+
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const levels = [
+
+{
+  name: "🌷 Mafuteru's Sweet Garden",
+  sky: "#ffe8f1",
+  ground: "#f6cadd",
+  accent: "#ee9fbe",
+
+  diff: [
+    {x:18.3,y:19.2,label:"Cloud",radius:8},
+    {x:70,y:25,label:"Star",radius:7},
+    {x:50,y:41.5,label:"Ribbon",radius:8},
+    {x:18.3,y:88.5,label:"Flower",radius:7},
+    {x:80,y:86.5,label:"Butterfly",radius:7}
+  ]
+},
+
+{
+  name: "🍰 Mafuteru's Bakery",
+  sky: "#fff0e9",
+  ground: "#f4d0bd",
+  accent: "#e9a98f",
+
+  diff: [
+    {x:18,y:25,label:"Window",radius:8},
+    {x:80,y:25,label:"Cake",radius:8},
+    {x:50,y:41.5,label:"Ribbon",radius:8},
+    {x:18.3,y:87,label:"Cookie",radius:7},
+    {x:80,y:86.5,label:"Cup",radius:7}
+  ]
+},
+
+{
+  name: "🌙 Mafuteru's Dream Room",
+  sky: "#f3eaff",
+  ground: "#ddcef2",
+  accent: "#b79cdb",
+
+  diff: [
+    {x:18,y:22,label:"Moon",radius:8},
+    {x:80,y:23,label:"Star",radius:7},
+    {x:50,y:41.5,label:"Ribbon",radius:8},
+    {x:18,y:87,label:"Book",radius:8},
+    {x:80,y:86,label:"Lamp",radius:8}
+  ]
+}
+
+];
+
+let currentLevel = 0;
+let found = [];
+let score = 0;
+let seconds = 0;
+let timerInterval = null;
+let gameFinished = false;
+let hinted = -1;
+
+
+// ==============================
+// DRAW SCENE
+// ==============================
+
+function sceneSVG(level, changed) {
+
+  const l = currentLevel;
+  const sky = level.sky;
+  const ground = level.ground;
+
+  const ribbon = changed ? "#fff" : "#f28db8";
+
+  let leftThing = "";
+  let rightThing = "";
+
+  if (l === 0) {
+
+    leftThing = `
+      <g transform="translate(55 50)">
+        <ellipse rx="${changed ? 12 : 19}"
+        ry="8" fill="#fff"/>
+        <circle cx="-12" cy="0" r="7" fill="#fff"/>
+        <circle cx="12" cy="0" r="7" fill="#fff"/>
+      </g>
+    `;
+
+    rightThing = `
+      <text x="210" y="65"
+      text-anchor="middle"
+      font-size="${changed ? 12 : 25}"
+      fill="#fff">★</text>
+    `;
+
+    leftThing += `
+      <g transform="translate(55 230)">
+        <circle cx="0" cy="-7"
+        r="${changed ? 5 : 12}"
+        fill="#ffb6d0"/>
+        <circle cx="0" cy="-7"
+        r="5" fill="#fff1a8"/>
+        <path d="M0 4V35"
+        stroke="#8dbb91"
+        stroke-width="4"
+        stroke-linecap="round"/>
+      </g>
+    `;
+
+    rightThing += `
+      <g transform="translate(240 225)">
+        <path d="M0 0Q-20 -20 -17 0
+        Q-10 14 0 0Q20 -20 17 0
+        Q10 14 0 0"
+        fill="${changed ? '#fff' : '#e99bc4'}"/>
+        <path d="M0 -5V12"
+        stroke="#a9789b" stroke-width="2"/>
+      </g>
+    `;
+
+  } else if (l === 1) {
+
+    leftThing = `
+      <rect x="27" y="43"
+      width="${changed ? 32 : 49}"
+      height="48" rx="5"
+      fill="#fff8f1"
+      stroke="#c99582" stroke-width="4"/>
+
+      <path d="M51 43V91M27 67H76"
+      stroke="#d8a995" stroke-width="3"/>
+    `;
+
+    rightThing = `
+      <g transform="translate(240 68)">
+        <path d="M-28 20H28L20 -5H-20Z"
+        fill="#f6a9bd"/>
+        <path d="M-20 -5Q0 -22 20 -5"
+        fill="#fff"/>
+        <circle cy="-12" r="5" fill="#f1c76f"/>
+      </g>
+    `;
+
+    leftThing += `
+      <g transform="translate(55 225)">
+        <circle r="${changed ? 7 : 13}"
+        fill="#d99b72"/>
+        <circle cx="-4" cy="-3" r="2"
+        fill="#fff0d8"/>
+        <circle cx="5" cy="4" r="2"
+        fill="#fff0d8"/>
+      </g>
+    `;
+
+    rightThing += `
+      <g transform="translate(240 225)">
+        <path d="M-15 -15H15L12 12Q0 22 -12 12Z"
+        fill="#fff" stroke="#d99baf" stroke-width="3"/>
+        <path d="M15 -9Q34 -12 27 8Q22 15 13 10"
+        fill="none" stroke="#d99baf" stroke-width="4"/>
+      </g>
+    `;
+
+  } else {
+
+    leftThing = `
+      <g transform="translate(55 52)">
+        <path d="M-17 10A20 20 0 1 1 9 -15
+        A16 16 0 0 0 -17 10"
+        fill="${changed ? '#fff' : '#ffe28f'}"/>
+      </g>
+    `;
+
+    rightThing = `
+      <text x="240" y="68"
+      text-anchor="middle"
+      font-size="${changed ? 12 : 25}"
+      fill="#fff">✦</text>
+    `;
+
+    leftThing += `
+      <g transform="translate(55 225)">
+        <rect x="-20" y="-17"
+        width="40" height="34"
+        rx="4"
+        fill="${changed ? '#fff' : '#b99bd8'}"
+        stroke="#927bb3" stroke-width="3"/>
+        <path d="M0 -16V16"
+        stroke="#fff" stroke-width="2"/>
+      </g>
+    `;
+
+    rightThing += `
+      <g transform="translate(240 225)">
+        <path d="M0 -27V20M-13 -25H13L8 -5H-8Z"
+        fill="${changed ? '#fff' : '#f4d98e'}"
+        stroke="#ad91bd" stroke-width="3"/>
+        <path d="M-12 20H12"
+        stroke="#ad91bd" stroke-width="4"
+        stroke-linecap="round"/>
+      </g>
+    `;
+  }
+
+  return `
+  <svg viewBox="0 0 300 260"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true">
+
+    <defs>
+      <linearGradient id="bg${l}" x2="0" y2="1">
+        <stop stop-color="${sky}"/>
+        <stop offset="1" stop-color="#fff7fb"/>
+      </linearGradient>
+    </defs>
+
+    <rect width="300" height="260"
+    fill="url(#bg${l})"/>
+
+    <circle cx="255" cy="38" r="20"
+    fill="#fff5cb" opacity=".95"/>
+
+    <path d="M0 180Q65 145 150 180T300 180V260H0Z"
+    fill="${ground}"/>
+
+    <path d="M0 193Q75 170 150 194T300 192"
+    fill="none" stroke="#fff9" stroke-width="4"/>
+
+    ${leftThing}
+    ${rightThing}
+
+    <!-- MAFUTERU -->
+
+    <g transform="translate(150 145)">
+
+      <!-- Ears -->
+      <path d="M-37 -23L-34 -61L-9 -35
+      Q0 -40 9 -35L34 -61L37 -23"
+      fill="#fff"
+      stroke="#e4b5ca"
+      stroke-width="3"
+      stroke-linejoin="round"/>
+
+      <!-- Body -->
+      <ellipse cx="0" cy="32"
+      rx="43" ry="43"
+      fill="#fff"
+      stroke="#e4b5ca"
+      stroke-width="3"/>
+
+      <!-- Eyes -->
+      <ellipse cx="-15" cy="-8"
+      rx="3.3" ry="4.5" fill="#806a7a"/>
+
+      <ellipse cx="15" cy="-8"
+      rx="3.3" ry="4.5" fill="#806a7a"/>
+
+      <!-- Mouth -->
+      <path d="M-5 4Q0 10 5 4"
+      fill="none"
+      stroke="#d68aab"
+      stroke-width="2.5"
+      stroke-linecap="round"/>
+
+      <!-- Cheeks -->
+      <ellipse cx="-25" cy="6"
+      rx="8" ry="4.5" fill="#ffc5d9"/>
+
+      <ellipse cx="25" cy="6"
+      rx="8" ry="4.5" fill="#ffc5d9"/>
+
+      <!-- Tail -->
+      <path d="M37 52Q68 43 57 20"
+      fill="none"
+      stroke="#fff"
+      stroke-width="12"
+      stroke-linecap="round"/>
+
+      <!-- Ribbon -->
+      <g transform="translate(0 -37)">
+        <path d="M-7 0L-27 -12L-24 10Z"
+        fill="${ribbon}"/>
+
+        <path d="M7 0L27 -12L24 10Z"
+        fill="#f28db8"/>
+
+        <circle r="7" fill="#d979a4"/>
+      </g>
+
+    </g>
+
+    <g fill="#fff" opacity=".75">
+      <circle cx="108" cy="28" r="2"/>
+      <circle cx="185" cy="91" r="2.5"/>
+      <circle cx="28" cy="135" r="2"/>
+      <circle cx="275" cy="145" r="2"/>
+    </g>
+
+    <text x="150" y="250"
+    font-size="10"
+    font-weight="bold"
+    letter-spacing="2"
+    text-anchor="middle"
+    fill="#b783a0">
+      ♡ MAFUTERU ♡
+    </text>
+
+  </svg>
+  `;
+}
+
+
+// ==============================
+// START GAME
+// ==============================
+
+function startGame() {
+
+  clearInterval(timerInterval);
+
+  found = [];
+  seconds = 0;
+  hinted = -1;
+  gameFinished = false;
+
+  const level = levels[currentLevel];
+
+  $("level").textContent =
+    `${currentLevel + 1} / ${levels.length}`;
+
+  $("levelTitle").textContent = level.name;
+
+  $("scene1").innerHTML = sceneSVG(level, false);
+  $("scene2").innerHTML = sceneSVG(level, true);
+
+  const feedback = document.createElement("div");
+  feedback.className = "feedback";
+
+  $("scene2").appendChild(feedback);
+
+  $("message").textContent =
+    "Find 5 differences! Good luck ♡";
+
+  $("nextBtn").disabled = true;
+
+  $("nextBtn").textContent =
+    currentLevel === levels.length - 1
+    ? "See Results ♡"
+    : "Next Level →";
+
+  $("hintBtn").disabled = false;
+
+  updateStats();
+  renderMarks();
+
+  timerInterval = setInterval(() => {
+
+    if (!gameFinished) {
+      seconds++;
+
+      $("timer").textContent =
+        formatTime(seconds);
+    }
+
+  }, 1000);
+}
+
+
+// ==============================
+// MARKS
+// ==============================
+
+function renderMarks() {
+
+  const feedback =
+    $("scene2").querySelector(".feedback");
+
+  if (!feedback) return;
+
+  feedback.innerHTML = "";
+
+  found.forEach(i => addMark(i, "found"));
+
+  if (hinted >= 0 && !found.includes(hinted)) {
+    addMark(hinted, "hint");
+  }
+}
+
+function addMark(i, type) {
+
+  const d = levels[currentLevel].diff[i];
+
+  const mark = document.createElement("div");
+
+  mark.className =
+    "hit-ring" + (type === "hint" ? " hint" : "");
+
+  mark.style.left = d.x + "%";
+  mark.style.top = d.y + "%";
+  mark.style.width = (d.radius * 2) + "%";
+
+  $("scene2")
+    .querySelector(".feedback")
+    .appendChild(mark);
+}
+
+
+// ==============================
+// CLICK DETECTION
+// ==============================
+
+$("scene2").addEventListener("pointerdown", e => {
+
+  if (gameFinished) return;
+
+  const rect = $("scene2").getBoundingClientRect();
+
+  const x =
+    (e.clientX - rect.left) / rect.width * 100;
+
+  const y =
+    (e.clientY - rect.top) / rect.height * 100;
+
+  let nearest = -1;
+  let best = Infinity;
+
+  levels[currentLevel].diff.forEach((d, i) => {
+
+    if (found.includes(i)) return;
+
+    const dx = (x - d.x) * rect.width / 100;
+    const dy = (y - d.y) * rect.height / 100;
+
+    const dist = Math.sqrt(dx * dx + dy * dy);
+
+    const radius = Math.max(
+      24,
+      d.radius * rect.width / 100
+    );
+
+    if (dist <= radius && dist < best) {
+      best = dist;
+      nearest = i;
+    }
+
+  });
+
+  if (nearest >= 0) {
+    checkDifference(nearest);
+  } else {
+    $("message").textContent =
+      "Belum tepat, coba klik benda yang berbeda ya ♡";
+  }
+
+});
+
+
+// ==============================
+// CHECK DIFFERENCE
+// ==============================
+
+function checkDifference(index) {
+
+  if (gameFinished || found.includes(index)) return;
+
+  found.push(index);
+  score += 100;
+  hinted = -1;
+
+  $("message").textContent =
+    "Yay! You found a difference! ♡";
+
+  updateStats();
+  renderMarks();
+
+  if (found.length === 5) {
+    finishLevel();
+  }
+}
+
+
+// ==============================
+// HINT
+// ==============================
+
+function useHint() {
+
+  if (gameFinished) return;
+
+  const remaining =
+    levels[currentLevel].diff
+      .map((_, i) => i)
+      .filter(i => !found.includes(i));
+
+  if (!remaining.length) return;
+
+  hinted = remaining[0];
+
+  renderMarks();
+
+  $("message").textContent =
+    "Look carefully around the glowing area! ✨";
+}
+
+
+// ==============================
+// TIMER & PROGRESS
+// ==============================
+
+function formatTime(s) {
+
+  return String(Math.floor(s / 60)).padStart(2, "0")
+    + ":"
+    + String(s % 60).padStart(2, "0");
+}
+
+function updateStats() {
+
+  $("found").textContent =
+    found.length + " / 5";
+
+  $("score").textContent = score;
+
+  $("progress").style.width =
+    (found.length / 5 * 100) + "%";
+}
+
+
+// ==============================
+// FINISH LEVEL
+// ==============================
+
+function finishLevel() {
+
+  gameFinished = true;
+
+  clearInterval(timerInterval);
+
+  $("message").textContent =
+    "🎉 Perfect! You found all differences! ♡";
+
+  $("hintBtn").disabled = true;
+  $("nextBtn").disabled = false;
+}
+
+
+// ==============================
+// NEXT LEVEL
+// ==============================
+
+function nextLevel() {
+
+  if (!gameFinished) return;
+
+  if (currentLevel < levels.length - 1) {
+
+    currentLevel++;
+    startGame();
+
+  } else {
+
+    showResults();
+
+  }
+}
+
+
+// ==============================
+// RESULTS
+// ==============================
+
+function showResults() {
+
+  clearInterval(timerInterval);
+
+  document.querySelector(".game-area").innerHTML = `
+
+    <div style="padding:35px 10px">
+
+      <div style="font-size:64px">🎀</div>
+
+      <h2 style="color:#d77fa8">
+        You Did It!
+      </h2>
+
+      <p>
+        All Mafuteru's puzzles completed!
+      </p>
+
+      <h2 style="color:#d77fa8">
+        ${score} Points
+      </h2>
+
+      <p>
+        Total time: ${formatTime(seconds)}
+      </p>
+
+      <p>
+        Thank you for playing ♡
+      </p>
+
+      <button type="button"
+      onclick="location.reload()">
+        Play Again ↻
+      </button>
+
+    </div>
+
+  `;
+}
+
+
+// ==============================
+// RESTART
+// ==============================
+
+function restartLevel() {
+  startGame();
+}
+
+
+// BUTTON EVENTS
+
+$("hintBtn").addEventListener("click", useHint);
+
+$("restartBtn").addEventListener("click", restartLevel);
+
+$("nextBtn").addEventListener("click", nextLevel);
+
+
+// INITIALIZE
+
+startGame();
+
+</script>
+
+</body>
+</html>

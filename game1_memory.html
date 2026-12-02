@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mafuteru Memory</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff8fb, #ffeaf3);
+            color: #765365;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .back {
+            display: inline-block;
+            color: #df78a5;
+            text-decoration: none;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: #d979a3;
+            font-size: 2.7rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #a77c91;
+            margin-bottom: 25px;
+        }
+
+        .game-box {
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            border: 1px solid #f8d4e3;
+            box-shadow: 0 10px 30px rgba(190, 116, 151, 0.13);
+        }
+
+        /* GAME STATS */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: #fff0f6;
+            border: 1px solid #f8d8e6;
+            padding: 12px 25px;
+            border-radius: 15px;
+            min-width: 125px;
+        }
+
+        .stat span {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #ae8297;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 22px;
+            color: #d875a0;
+            margin-top: 5px;
+        }
+
+        /* MEMORY BOARD */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 440px;
+            margin: auto;
+        }
+
+        .card {
+            aspect-ratio: 1 / 1;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            perspective: 700px;
+        }
+
+        .card-inner {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+
+        .card.flipped .card-inner,
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .face {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 17px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* KARTU TERTUTUP */
+        .card-back {
+            background: linear-gradient(145deg, #f6b8d1, #e88eb5);
+            border: 3px solid white;
+            color: white;
+            font-size: 35px;
+            box-shadow: 0 5px 12px rgba(207, 126, 163, 0.18);
+        }
+
+        .card-back::after {
+            content: "♡";
+        }
+
+        /* KARTU TERBUKA */
+        .card-front {
+            transform: rotateY(180deg);
+            background: #fff7fb;
+            border: 2px solid #f3c6da;
+            font-size: 42px;
+        }
+
+        .card.matched .card-front {
+            background: #ffe8f2;
+            border-color: #e99cbd;
+        }
+
+        /* MESSAGE */
+        .message {
+            min-height: 28px;
+            margin: 20px 0;
+            font-weight: 700;
+            color: #cf719b;
+        }
+
+        /* RESTART BUTTON */
+        .restart {
+            border: none;
+            border-radius: 30px;
+            padding: 13px 28px;
+            background: linear-gradient(135deg, #efa5c4, #dc78a3);
+            color: white;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .restart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(207, 126, 163, 0.3);
+        }
+
+        .hint {
+            margin-top: 18px;
+            color: #b18b9e;
+            font-size: 13px;
+        }
+
+        footer {
+            margin-top: 25px;
+            color: #c08ba5;
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .game-box {
+                padding: 18px 12px;
+            }
+
+            .board {
+                gap: 9px;
+            }
+
+            .face {
+                border-radius: 12px;
+            }
+
+            .card-front {
+                font-size: 32px;
+            }
+
+            .card-back {
+                font-size: 27px;
+            }
+
+            .stat {
+                min-width: 110px;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <a href="index.html" class="back">
+            ← Back to Home
+        </a>
+
+        <h1>Mafuteru Memory ♡</h1>
+
+        <p class="subtitle">
+            Find all the matching pairs. Good luck!
+        </p>
+
+        <div class="game-box">
+
+            <!-- GAME STATISTICS -->
+            <div class="stats">
+
+                <div class="stat">
+                    <span>MOVES</span>
+                    <strong id="moves">0</strong>
+                </div>
+
+                <div class="stat">
+                    <span>PAIRS FOUND</span>
+                    <strong id="pairs">0 / 4</strong>
+                </div>
+
+            </div>
+
+            <!-- MEMORY CARDS -->
+            <div class="board" id="board"></div>
+
+            <!-- GAME MESSAGE -->
+            <p class="message" id="message">
+                Find the 4 matching pairs! ♡
+            </p>
+
+            <!-- RESTART -->
+            <button class="restart" onclick="startGame()">
+                ↻ Restart Game
+            </button>
+
+            <p class="hint">
+                Tap two cards to reveal the symbols.
+            </p>
+
+        </div>
+
+        <footer>
+            Made with ♡ for MafuMafu fans
+        </footer>
+
+    </div>
+
+    <script>
+        // SIMBOL KARTU
+        const symbols = ["🐱", "🎀", "❄️", "🪽"];
+
+        // ELEMENT HTML
+        const board = document.getElementById("board");
+        const movesDisplay = document.getElementById("moves");
+        const pairsDisplay = document.getElementById("pairs");
+        const message = document.getElementById("message");
+
+        // GAME VARIABLES
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+
+        let moves = 0;
+        let pairsFound = 0;
+
+        // MENGACAK KARTU
+        function shuffle(array) {
+            let shuffled = [...array];
+
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+
+                [shuffled[i], shuffled[j]] =
+                [shuffled[j], shuffled[i]];
+            }
+
+            return shuffled;
+        }
+
+        // MEMULAI GAME
+        function startGame() {
+
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+
+            moves = 0;
+            pairsFound = 0;
+
+            movesDisplay.textContent = 0;
+            pairsDisplay.textContent = "0 / 4";
+
+            message.textContent =
+                "Find the 4 matching pairs! ♡";
+
+            board.innerHTML = "";
+
+            // MEMBUAT 8 KARTU
+            const cards = shuffle([...symbols, ...symbols]);
+
+            cards.forEach((symbol, index) => {
+
+                const card = document.createElement("button");
+
+                card.classList.add("card");
+                card.type = "button";
+                card.dataset.symbol = symbol;
+                card.setAttribute(
+                    "aria-label",
+                    `Kartu ${index + 1}, tertutup`
+                );
+
+                card.innerHTML = `
+                    <span class="card-inner">
+                        <span class="face card-back"></span>
+                        <span class="face card-front">
+                            ${symbol}
+                        </span>
+                    </span>
+                `;
+
+                card.addEventListener("click", function() {
+                    flipCard(card);
+                });
+
+                board.appendChild(card);
+            });
+        }
+
+        // MEMBALIK KARTU
+        function flipCard(card) {
+
+            if (lockBoard) return;
+            if (card === firstCard) return;
+            if (card.classList.contains("matched")) return;
+
+            card.classList.add("flipped");
+
+            if (firstCard === null) {
+
+                firstCard = card;
+
+                return;
+            }
+
+            secondCard = card;
+
+            moves++;
+
+            movesDisplay.textContent = moves;
+
+            checkMatch();
+        }
+
+        // MEMERIKSA KECOCOKAN
+        function checkMatch() {
+
+            const isMatch =
+                firstCard.dataset.symbol ===
+                secondCard.dataset.symbol;
+
+            if (isMatch) {
+
+                firstCard.classList.add("matched");
+                secondCard.classList.add("matched");
+
+                pairsFound++;
+
+                pairsDisplay.textContent =
+                    pairsFound + " / 4";
+
+                message.textContent =
+                    "A match! Great job! ✨";
+
+                resetTurn();
+
+                // JIKA SEMUA PASANGAN DITEMUKAN
+                if (pairsFound === 4) {
+
+                    message.textContent =
+                        `You did it! All pairs found in ${moves} moves. ♡`;
+                }
+
+            } else {
+
+                lockBoard = true;
+
+                message.textContent =
+                    "Not a match. Try again! ♡";
+
+                setTimeout(function() {
+
+                    firstCard.classList.remove("flipped");
+                    secondCard.classList.remove("flipped");
+
+                    resetTurn();
+
+                }, 850);
+            }
+        }
+
+        // RESET GILIRAN KARTU
+        function resetTurn() {
+
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+        }
+
+        // JALANKAN GAME SAAT HALAMAN DIBUKA
+        startGame();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,642 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mafumafu Rhythm ♡</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Trebuchet MS', sans-serif;
+  background: #fff2f8;
+  color: #cf82ad;
+  text-align: center;
+}
+
+header {
+  padding: 18px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.info {
+  background: white;
+  border: 2px solid #f2c9df;
+  border-radius: 25px;
+  padding: 12px 22px;
+  font-weight: bold;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: inherit;
+}
+
+.pause {
+  background: #f3c1dc;
+  color: white;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  font-size: 20px;
+}
+
+h1 {
+  font-size: 25px;
+  color: #d77eac;
+}
+
+.song {
+  background: white;
+  padding: 14px;
+  border-radius: 20px;
+  margin: 10px auto;
+  width: 90%;
+  max-width: 400px;
+}
+
+input[type=file] {
+  width: 100%;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.game {
+  width: 90%;
+  max-width: 600px;
+  height: 500px;
+  margin: 20px auto;
+  position: relative;
+  background: #fbe4f0;
+  border: 3px solid #edc0d9;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 100%;
+}
+
+.lane {
+  border-right: 2px solid #edc0d9;
+  position: relative;
+}
+
+.lane:last-child {
+  border-right: none;
+}
+
+.note {
+  position: absolute;
+  width: 75%;
+  height: 18px;
+  left: 12%;
+  border-radius: 10px;
+  background: linear-gradient(#fff, #e78dbd);
+  box-shadow: 0 4px #ce78a7;
+  z-index: 2;
+}
+
+.hitline {
+  position: absolute;
+  bottom: 75px;
+  width: 100%;
+  height: 4px;
+  background: #d77eac;
+  z-index: 3;
+}
+
+.keys {
+  position: absolute;
+  bottom: 10px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 0 8px;
+  z-index: 4;
+}
+
+.key {
+  height: 52px;
+  border-radius: 18px;
+  background: #e9b4d2;
+  color: white;
+  font-size: 22px;
+  touch-action: manipulation;
+}
+
+.key:active {
+  background: #cf82ad;
+  transform: scale(.96);
+}
+
+.judge {
+  position: absolute;
+  top: 45%;
+  width: 100%;
+  font-size: 30px;
+  font-weight: bold;
+  color: #d77eac;
+  pointer-events: none;
+  z-index: 5;
+  text-shadow: 0 2px white;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px;
+}
+
+.control {
+  background: #e9b4d2;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 20px;
+}
+
+.control:hover {
+  background: #d77eac;
+}
+
+.progress-wrap {
+  width: 90%;
+  max-width: 400px;
+  margin: 12px auto;
+  background: white;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 12px;
+}
+
+.progress-bar {
+  height: 7px;
+  background: #f7d8e9;
+  border-radius: 10px;
+  margin-top: 7px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #d77eac;
+  border-radius: 10px;
+}
+
+@media (max-width: 500px) {
+  .game {
+    height: 430px;
+  }
+
+  .info {
+    padding: 10px 15px;
+    font-size: 13px;
+  }
+
+  .key {
+    height: 48px;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <button class="pause" onclick="pauseGame()">Ⅱ</button>
+
+  <div class="info">
+    SCORE <span id="score">0000000</span>
+  </div>
+
+  <div class="info">
+    COMBO <span id="combo">0</span>
+  </div>
+</header>
+
+<h1>🐱 Mafumafu Rhythm ♡</h1>
+
+<div class="song">
+  ♫ Mafumafu - Super Neko ni Narenkatta
+
+  <input type="file" id="audioFile" accept="audio/*">
+
+  <p id="audioStatus">Pilih file musik terlebih dahulu ♡</p>
+</div>
+
+<div class="progress-wrap">
+  <span id="timeText">00:00 / 03:45</span>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="game">
+
+  <div class="lanes" id="lanes">
+    <div class="lane"></div>
+    <div class="lane"></div>
+    <div class="lane"></div>
+    <div class="lane"></div>
+  </div>
+
+  <div class="hitline"></div>
+
+  <div class="judge" id="judge">READY!</div>
+
+  <div class="keys">
+    <button class="key" onclick="hit(0)">D</button>
+    <button class="key" onclick="hit(1)">F</button>
+    <button class="key" onclick="hit(2)">J</button>
+    <button class="key" onclick="hit(3)">K</button>
+  </div>
+
+</div>
+
+<div class="controls">
+  <button class="control" onclick="startGame()">▶ START</button>
+  <button class="control" onclick="pauseGame()">Ⅱ PAUSE</button>
+  <button class="control" onclick="restartGame()">↻ RESTART</button>
+</div>
+
+<script>
+const music = new Audio();
+const lanes = document.querySelectorAll(".lane");
+
+let score = 0;
+let combo = 0;
+let playing = false;
+let paused = false;
+let animation = null;
+let notes = [];
+let nextBeat = 0;
+let audioURL = null;
+
+// Pengaturan posisi dan timing
+const HIT_Y = 421;
+const SPAWN_Y = -20;
+const TRAVEL_TIME = 0.95;
+const PERFECT_WINDOW = 0.085;
+const GREAT_WINDOW = 0.145;
+const GOOD_WINDOW = 0.22;
+
+// Timestamp ketukan dari analisis audio yang kamu kirim.
+// Setiap angka menunjukkan waktu not harus mencapai garis.
+const BEATS = [
+0.859,1.300,1.649,2.113,2.577,3.065,3.553,4.180,4.644,5.108,
+5.596,6.060,6.502,6.920,7.338,7.825,8.290,8.754,9.218,9.706,
+10.170,10.635,11.122,11.610,12.074,12.539,13.026,13.514,13.978,14.443,
+14.884,15.302,15.720,16.184,16.649,17.136,17.601,18.088,18.553,19.017,
+19.505,19.969,20.434,20.921,21.386,21.873,22.338,22.825,23.290,23.754,
+24.242,24.706,25.194,25.658,26.146,26.610,27.074,27.562,28.026,28.514,
+28.979,29.443,29.907,30.395,30.859,31.347,31.811,32.299,32.763,33.228,
+33.715,34.180,34.575,34.969,35.434,35.852,36.293,36.711,37.198,37.663,
+38.127,38.592,39.079,39.544,40.031,40.496,40.960,41.355,41.773,42.237,
+42.701,43.166,43.654,44.141,44.606,45.070,45.534,46.022,46.486,46.951,
+47.438,47.926,48.390,48.855,49.342,49.830,50.294,50.759,51.223,51.711,
+52.175,52.640,53.104,53.592,54.079,54.544,55.031,55.496,55.960,56.448,
+56.912,57.400,57.864,58.352,58.816,59.304,59.768,60.233,60.720,61.185,
+61.649,62.137,62.601,63.089,63.553,64.017,64.505,64.969,65.457,65.921,
+66.409,66.873,67.338,67.802,68.290,68.754,69.242,69.706,70.194,70.658,
+71.123,71.610,72.075,72.562,73.027,73.491,73.979,74.443,74.931,75.395,
+75.883,76.347,76.812,77.276,77.740,78.182,78.623,79.041,79.505,79.970,
+80.457,80.922,81.409,81.874,82.338,82.826,83.290,83.754,84.242,84.706,
+85.171,85.658,86.123,86.610,87.075,87.562,88.027,88.491,88.979,89.443,
+89.931,90.395,90.883,91.347,91.812,92.299,92.764,93.228,93.716,94.180,
+94.668,95.132,95.620,96.084,96.549,97.036,97.501,97.965,98.453,98.917,
+99.405,99.869,100.333,100.798,101.285,101.773,102.237,102.702,103.189,103.654,
+104.141,104.606,105.070,105.558,106.022,106.487,106.974,107.439,107.926,108.391,
+108.855,109.343,109.830,110.295,110.759,111.224,111.711,112.176,112.640,113.128,
+113.615,114.080,114.544,115.032,115.519,115.960,116.448,116.912,117.400,117.864,
+118.329,118.793,119.281,119.745,120.163,120.604,121.022,121.487,121.974,122.439,
+122.903,123.391,123.855,124.273,124.691,125.132,125.620,126.084,126.572,127.036,
+127.501,127.965,128.453,128.917,129.382,129.776,130.194,130.659,131.123,131.611,
+132.075,132.540,133.027,133.492,133.979,134.444,134.838,135.256,135.721,136.185,
+136.673,137.137,137.601,138.066,138.484,138.902,139.343,139.807,140.295,140.759,
+141.247,141.711,142.176,142.640,143.128,143.592,144.080,144.544,145.032,145.496,
+145.961,146.402,146.820,147.238,147.702,148.190,148.654,149.142,149.606,150.071,
+150.558,151.023,151.487,151.975,152.462,152.927,153.391,153.879,154.343,154.807,
+155.295,155.759,156.247,156.711,157.176,157.663,158.128,158.592,159.057,159.544,
+160.032,160.496,160.984,161.448,161.913,162.400,162.888,163.352,163.817,164.281,
+164.769,165.233,165.698,166.162,166.650,167.114,167.602,168.066,168.507,168.995,
+169.482,169.970,170.434,170.899,171.386,171.851,172.176,172.617,173.058,173.523,
+173.964,174.405,174.869,175.334,175.821,176.286,176.774,177.238,177.702,178.190,
+178.654,179.142,179.606,180.094,180.558,181.023,181.487,181.975,182.439,182.927,
+183.391,183.879,184.343,184.808,185.295,185.760,186.247,186.712,187.176,187.664,
+188.128,188.616,189.080,189.568,190.032,190.497,190.961,191.425,191.866,192.308,
+192.726,193.190,193.654,194.119,194.606,195.071,195.558,196.046,196.510,196.975,
+197.439,197.904,198.345,198.786,199.227,199.645,200.063,200.504,200.922,201.387,
+201.874,202.339,202.803,203.291,203.755,204.243,204.707,205.172,205.659,206.124,
+206.611,207.076,207.563,208.028,208.492,208.980,209.444,209.908,210.396,210.860,
+211.348,211.812,212.277,212.764,213.229,213.716,214.181,214.645,215.133,215.597,
+216.085,216.549,217.037,217.501,217.966,218.453,218.918,219.405,219.870,220.357,
+220.822,221.286,221.751,222.238,222.703,223.167,223.608,224.073,224.537,225.001,
+225.466
+];
+
+// Pola lane dibuat bervariasi agar tidak terus berada di satu jalur.
+const PATTERN = [
+  0,1,2,3,1,2,0,3,
+  2,1,3,0,1,3,2,0,
+  3,2,1,0,2,3,1,0,
+  1,2,3,0,3,1,2,0
+];
+
+function laneForBeat(index) {
+  return PATTERN[index % PATTERN.length];
+}
+
+// Memilih lagu
+document.getElementById("audioFile").addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (!file) return;
+
+  music.pause();
+
+  if (audioURL) {
+    URL.revokeObjectURL(audioURL);
+  }
+
+  audioURL = URL.createObjectURL(file);
+  music.src = audioURL;
+  music.load();
+
+  restartGame();
+
+  document.getElementById("audioStatus").textContent =
+    "♫ Musik siap dimainkan!";
+
+  music.addEventListener("loadedmetadata", function updateDuration() {
+    const duration = music.duration || 225.47;
+    document.getElementById("timeText").textContent =
+      "00:00 / " + formatTime(duration);
+  }, { once: true });
+});
+
+function formatTime(seconds) {
+  const min = Math.floor(seconds / 60);
+  const sec = Math.floor(seconds % 60);
+
+  return String(min).padStart(2, "0") + ":" +
+         String(sec).padStart(2, "0");
+}
+
+function startGame() {
+  if (!music.src) {
+    alert("Pilih file musik terlebih dahulu!");
+    return;
+  }
+
+  if (playing) return;
+
+  if (paused) {
+    playing = true;
+    paused = false;
+    music.play();
+    loop();
+    return;
+  }
+
+  restartGame();
+
+  playing = true;
+  paused = false;
+
+  music.currentTime = 0;
+  music.play().catch(() => {
+    playing = false;
+    showJudge("PLAY ERROR");
+  });
+
+  loop();
+}
+
+function spawnNote(index) {
+  const lane = laneForBeat(index);
+  const element = document.createElement("div");
+
+  element.className = "note";
+  element.style.top = SPAWN_Y + "px";
+
+  lanes[lane].appendChild(element);
+
+  notes.push({
+    element: element,
+    lane: lane,
+    time: BEATS[index],
+    hit: false
+  });
+}
+
+function loop() {
+  if (!playing) return;
+
+  const currentTime = music.currentTime;
+
+  // Membuat not ketika waktunya sudah mendekati layar.
+  while (
+    nextBeat < BEATS.length &&
+    BEATS[nextBeat] <= currentTime + TRAVEL_TIME
+  ) {
+    spawnNote(nextBeat);
+    nextBeat++;
+  }
+
+  const gameHeight = document.querySelector(".game").clientHeight;
+  const hitY = gameHeight - 79;
+  const travelDistance = hitY - SPAWN_Y;
+
+  for (let i = notes.length - 1; i >= 0; i--) {
+    const note = notes[i];
+    const timeLeft = note.time - currentTime;
+
+    const progress = 1 - (timeLeft / TRAVEL_TIME);
+    const y = SPAWN_Y + progress * travelDistance;
+
+    note.element.style.top = y + "px";
+
+    // Not yang terlewat otomatis dihitung MISS.
+    if (timeLeft < -GOOD_WINDOW) {
+      note.element.remove();
+      notes.splice(i, 1);
+
+      combo = 0;
+      showJudge("MISS");
+      updateScore();
+    }
+  }
+
+  updateProgress();
+
+  if (music.ended) {
+    finishGame();
+    return;
+  }
+
+  animation = requestAnimationFrame(loop);
+}
+
+function hit(lane) {
+  if (!playing || paused) return;
+
+  const currentTime = music.currentTime;
+
+  // Cari not terdekat di lane yang ditekan.
+  let target = null;
+  let closestDifference = Infinity;
+
+  notes.forEach(note => {
+    if (note.lane !== lane || note.hit) return;
+
+    const difference = Math.abs(note.time - currentTime);
+
+    if (difference < closestDifference) {
+      closestDifference = difference;
+      target = note;
+    }
+  });
+
+  if (!target || closestDifference > GOOD_WINDOW) {
+    combo = 0;
+    showJudge("MISS");
+    updateScore();
+    return;
+  }
+
+  if (closestDifference <= PERFECT_WINDOW) {
+    score += 100;
+    combo++;
+    showJudge("PERFECT");
+  } else if (closestDifference <= GREAT_WINDOW) {
+    score += 70;
+    combo++;
+    showJudge("GREAT");
+  } else {
+    score += 40;
+    combo++;
+    showJudge("GOOD");
+  }
+
+  target.hit = true;
+  target.element.remove();
+
+  notes = notes.filter(note => note !== target);
+
+  updateScore();
+}
+
+function showJudge(text) {
+  document.getElementById("judge").textContent = text + "!";
+}
+
+function updateScore() {
+  document.getElementById("score").textContent =
+    String(score).padStart(7, "0");
+
+  document.getElementById("combo").textContent = combo;
+}
+
+function updateProgress() {
+  const current = music.currentTime || 0;
+  const duration = music.duration || 225.47;
+
+  const percentage = Math.min((current / duration) * 100, 100);
+
+  document.getElementById("progressFill").style.width =
+    percentage + "%";
+
+  document.getElementById("timeText").textContent =
+    formatTime(current) + " / " + formatTime(duration);
+}
+
+function pauseGame() {
+  if (!playing && !paused) return;
+
+  if (playing) {
+    music.pause();
+    playing = false;
+    paused = true;
+    cancelAnimationFrame(animation);
+    showJudge("PAUSED");
+  } else if (paused) {
+    startGame();
+  }
+}
+
+function restartGame() {
+  music.pause();
+  music.currentTime = 0;
+
+  cancelAnimationFrame(animation);
+
+  notes.forEach(note => note.element.remove());
+  notes = [];
+
+  nextBeat = 0;
+  playing = false;
+  paused = false;
+
+  score = 0;
+  combo = 0;
+
+  updateScore();
+  updateProgress();
+
+  document.getElementById("judge").textContent = "READY!";
+}
+
+function finishGame() {
+  playing = false;
+  paused = false;
+
+  cancelAnimationFrame(animation);
+
+  notes.forEach(note => note.element.remove());
+  notes = [];
+
+  showJudge("FINISH!");
+  updateProgress();
+}
+
+// Kontrol keyboard D, F, J, K
+document.addEventListener("keydown", function(e) {
+  const keys = {
+    d: 0,
+    f: 1,
+    j: 2,
+    k: 3
+  };
+
+  const key = e.key.toLowerCase();
+  const lane = keys[key];
+
+  if (lane !== undefined && !e.repeat) {
+    hit(lane);
+  }
+});
+</script>
+
+</body>
+</html>

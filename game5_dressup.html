@@ -1,0 +1,965 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dress Up Mafuteru ♡</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Trebuchet MS', sans-serif;
+    background: #fff2f8;
+    color: #c77fa4;
+}
+
+header {
+    text-align: center;
+    padding: 25px 15px 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 27px;
+}
+
+header p {
+    font-size: 13px;
+    color: #d99cba;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+    padding: 15px;
+}
+
+.game-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 18px;
+    align-items: start;
+}
+
+/* CHARACTER AREA */
+
+.character-box,
+.wardrobe {
+    background: white;
+    border: 2px solid #f5d2e4;
+    border-radius: 22px;
+    padding: 15px;
+}
+
+.character-box h3,
+.wardrobe h3 {
+    text-align: center;
+    margin: 5px 0 15px;
+}
+
+.stage {
+    width: 100%;
+    height: 490px;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 40%, #fff 0%, #fff0f7 75%);
+    border: 2px dashed #edc4d9;
+    border-radius: 18px;
+    touch-action: none;
+}
+
+/* BACKGROUND DECORATIONS */
+
+.decor {
+    position: absolute;
+    color: #efc2d8;
+    font-size: 23px;
+    pointer-events: none;
+}
+
+.d1 { top: 25px; left: 25px; }
+.d2 { top: 80px; right: 30px; }
+.d3 { bottom: 35px; left: 30px; }
+.d4 { bottom: 70px; right: 25px; }
+
+/* MAFUTERU */
+
+.cat-body {
+    position: absolute;
+    width: 155px;
+    height: 155px;
+    background: white;
+    border: 3px solid #e8dce4;
+    border-radius: 48% 48% 35% 35%;
+    left: 50%;
+    top: 265px;
+    transform: translateX(-50%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.cat-head {
+    position: absolute;
+    width: 170px;
+    height: 145px;
+    background: white;
+    border: 3px solid #e8dce4;
+    border-radius: 48% 48% 45% 45%;
+    left: 50%;
+    top: 120px;
+    transform: translateX(-50%);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.ear {
+    position: absolute;
+    width: 58px;
+    height: 67px;
+    background: white;
+    border: 3px solid #e8dce4;
+    top: -24px;
+    border-radius: 75% 25% 20% 20%;
+    z-index: -1;
+}
+
+.ear.left {
+    left: 2px;
+    transform: rotate(-12deg);
+}
+
+.ear.right {
+    right: 2px;
+    transform: scaleX(-1) rotate(-12deg);
+}
+
+.eye {
+    position: absolute;
+    top: 65px;
+    width: 10px;
+    height: 14px;
+    background: #76616e;
+    border-radius: 50%;
+}
+
+.eye.left { left: 46px; }
+.eye.right { right: 46px; }
+
+.nose {
+    position: absolute;
+    width: 11px;
+    height: 8px;
+    background: #e99cba;
+    border-radius: 50%;
+    left: 50%;
+    top: 85px;
+    transform: translateX(-50%);
+}
+
+.mouth {
+    position: absolute;
+    top: 89px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 17px;
+    color: #ad8197;
+}
+
+.cheek {
+    position: absolute;
+    width: 21px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ffdce9;
+    top: 90px;
+}
+
+.cheek.left { left: 18px; }
+.cheek.right { right: 18px; }
+
+/* CLOTHING */
+
+.cat-clothes {
+    position: absolute;
+    top: 285px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 100px;
+    background: #f6b9d5;
+    border: 3px solid #e8a2c4;
+    border-radius: 35px 35px 18px 18px;
+    z-index: 4;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+}
+
+.cat-clothes::before,
+.cat-clothes::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    width: 30px;
+    height: 48px;
+    background: inherit;
+    border: 2px solid #e8a2c4;
+    border-radius: 15px;
+}
+
+.cat-clothes::before {
+    left: -20px;
+    transform: rotate(15deg);
+}
+
+.cat-clothes::after {
+    right: -20px;
+    transform: rotate(-15deg);
+}
+
+/* DRAGGABLE ITEMS */
+
+.dress-item {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    z-index: 10;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.dress-item:active {
+    cursor: grabbing;
+}
+
+.dress-item.selected {
+    outline: 2px dashed #d98eb4;
+    outline-offset: 5px;
+    border-radius: 8px;
+}
+
+/* WARDROBE */
+
+.wardrobe {
+    min-height: 490px;
+}
+
+.category {
+    margin: 15px 0;
+}
+
+.category h4 {
+    margin: 0 0 9px;
+    font-size: 13px;
+}
+
+.item-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.item {
+    border: 2px solid #f5dce9;
+    background: #fff5fa;
+    border-radius: 12px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    transition: .2s;
+}
+
+.item:hover {
+    background: #fce1ee;
+    border-color: #e8a4c5;
+    transform: translateY(-2px);
+}
+
+.item span {
+    font-size: 27px;
+}
+
+.item small {
+    font-size: 9px;
+    margin-top: 4px;
+}
+
+.color-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.color-btn {
+    width: 28px;
+    height: 28px;
+    border: 2px solid white;
+    outline: 1px solid #eac4d8;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.color-btn.active {
+    outline: 3px solid #ce83aa;
+}
+
+/* TOOLS */
+
+.tools {
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px solid #f5dce9;
+}
+
+.tools p {
+    font-size: 12px;
+}
+
+.tool-buttons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.tool-btn {
+    border: none;
+    background: #f9e3ee;
+    color: #bd78a0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.tool-btn:hover {
+    background: #efc1d8;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.action-btn {
+    flex: 1;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    background: #e8a5c5;
+    color: white;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+}
+
+.action-btn.reset {
+    background: #f4dce8;
+    color: #bc7c9e;
+}
+
+.hint {
+    font-size: 11px;
+    color: #c99ab1;
+    text-align: center;
+    margin-top: 13px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width: 700px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .stage {
+        height: 450px;
+    }
+
+    .wardrobe {
+        min-height: auto;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>♡ Dress Up Mafuteru ♡</h1>
+    <p>Drag, drop and create your own Mafuteru style!</p>
+</header>
+
+<div class="container">
+
+<div class="game-layout">
+
+    <!-- CHARACTER -->
+    <section class="character-box">
+
+        <h3>୨୧ Your Mafuteru ୨୧</h3>
+
+        <div class="stage" id="stage">
+
+            <span class="decor d1">♡</span>
+            <span class="decor d2">✿</span>
+            <span class="decor d3">✧</span>
+            <span class="decor d4">♡</span>
+
+            <div class="cat-body"></div>
+
+            <div class="cat-clothes" id="catClothes">
+                ♡
+            </div>
+
+            <div class="cat-head">
+
+                <div class="ear left"></div>
+                <div class="ear right"></div>
+
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+
+                <div class="nose"></div>
+                <div class="mouth">ω</div>
+
+                <div class="cheek left"></div>
+                <div class="cheek right"></div>
+
+            </div>
+
+        </div>
+
+        <p class="hint">
+            ✨ Drag accessories here and move them freely!
+        </p>
+
+        <div class="tools">
+
+            <p>♡ Selected item tools</p>
+
+            <div class="tool-buttons">
+
+                <button class="tool-btn" onclick="changeSize(-5)">
+                    − Smaller
+                </button>
+
+                <button class="tool-btn" onclick="changeSize(5)">
+                    + Bigger
+                </button>
+
+                <button class="tool-btn" onclick="layerItem(1)">
+                    ↑ Front
+                </button>
+
+                <button class="tool-btn" onclick="layerItem(-1)">
+                    ↓ Back
+                </button>
+
+                <button class="tool-btn" onclick="deleteSelected()">
+                    ✕ Remove
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="action-buttons">
+
+            <button class="action-btn" onclick="randomLook()">
+                ✨ Random
+            </button>
+
+            <button class="action-btn reset" onclick="resetGame()">
+                ↻ Reset
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- WARDROBE -->
+    <section class="wardrobe">
+
+        <h3>♡ Mafuteru's Wardrobe</h3>
+
+        <div class="category">
+            <h4>🎀 Ribbon & Bows</h4>
+
+            <div class="item-grid">
+                <div class="item" data-emoji="🎀"><span>🎀</span><small>Ribbon</small></div>
+                <div class="item" data-emoji="🌸"><span>🌸</span><small>Flower</small></div>
+                <div class="item" data-emoji="💗"><span>💗</span><small>Heart</small></div>
+                <div class="item" data-emoji="🦋"><span>🦋</span><small>Butterfly</small></div>
+            </div>
+        </div>
+
+        <div class="category">
+            <h4>👑 Hats</h4>
+
+            <div class="item-grid">
+                <div class="item" data-emoji="👑"><span>👑</span><small>Crown</small></div>
+                <div class="item" data-emoji="🎩"><span>🎩</span><small>Top Hat</small></div>
+                <div class="item" data-emoji="🧢"><span>🧢</span><small>Cap</small></div>
+                <div class="item" data-emoji="🧸"><span>🧸</span><small>Bear</small></div>
+            </div>
+        </div>
+
+        <div class="category">
+            <h4>🎧 Headphones</h4>
+
+            <div class="item-grid">
+                <div class="item" data-emoji="🎧"><span>🎧</span><small>Headphone</small></div>
+                <div class="item" data-emoji="🎵"><span>🎵</span><small>Music</small></div>
+                <div class="item" data-emoji="⭐"><span>⭐</span><small>Star</small></div>
+                <div class="item" data-emoji="✨"><span>✨</span><small>Sparkle</small></div>
+            </div>
+        </div>
+
+        <div class="category">
+            <h4>🎤 Music Accessories</h4>
+
+            <div class="item-grid">
+                <div class="item" data-emoji="🎤"><span>🎤</span><small>Mic</small></div>
+                <div class="item" data-emoji="🎙️"><span>🎙️</span><small>Studio Mic</small></div>
+                <div class="item" data-emoji="🎼"><span>🎼</span><small>Notes</small></div>
+                <div class="item" data-emoji="🎶"><span>🎶</span><small>Melody</small></div>
+            </div>
+        </div>
+
+        <div class="category">
+            <h4>👔 Ties & Others</h4>
+
+            <div class="item-grid">
+                <div class="item" data-emoji="👔"><span>👔</span><small>Tie</small></div>
+                <div class="item" data-emoji="🧣"><span>🧣</span><small>Scarf</small></div>
+                <div class="item" data-emoji="🌷"><span>🌷</span><small>Flower</small></div>
+                <div class="item" data-emoji="🤍"><span>🤍</span><small>Heart</small></div>
+            </div>
+        </div>
+
+        <div class="category">
+            <h4>👕 Outfit</h4>
+
+            <div class="item-grid">
+                <div class="item outfit-choice" data-outfit="hoodie" data-emoji="☁️">
+                    <span>☁️</span><small>Hoodie</small>
+                </div>
+
+                <div class="item outfit-choice" data-outfit="dress" data-emoji="🎀">
+                    <span>🎀</span><small>Dress</small>
+                </div>
+
+                <div class="item outfit-choice" data-outfit="sweater" data-emoji="★">
+                    <span>★</span><small>Sweater</small>
+                </div>
+
+                <div class="item outfit-choice" data-outfit="stage" data-emoji="♬">
+                    <span>♬</span><small>Stage</small>
+                </div>
+
+                <div class="item outfit-choice" data-outfit="casual" data-emoji="♡">
+                    <span>♡</span><small>Casual</small>
+                </div>
+
+                <div class="item outfit-choice" data-outfit="none" data-emoji="×">
+                    <span>×</span><small>Remove</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="category">
+            <h4>🎨 Outfit Colors</h4>
+
+            <div class="color-grid">
+                <button class="color-btn active" style="background:#f6b9d5" data-color="#f6b9d5"></button>
+                <button class="color-btn" style="background:#b9d7f5" data-color="#b9d7f5"></button>
+                <button class="color-btn" style="background:#d5c0f5" data-color="#d5c0f5"></button>
+                <button class="color-btn" style="background:#c4e8d3" data-color="#c4e8d3"></button>
+                <button class="color-btn" style="background:#f5d69e" data-color="#f5d69e"></button>
+                <button class="color-btn" style="background:#55516d" data-color="#55516d"></button>
+                <button class="color-btn" style="background:#fff" data-color="#ffffff"></button>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+</div>
+
+<footer>
+    Made with ♡ for Mafumafu fans!
+</footer>
+
+
+<script>
+
+const stage = document.getElementById("stage");
+
+let selectedItem = null;
+let dragging = null;
+let itemCount = 0;
+
+const clothes = document.getElementById("catClothes");
+
+const outfitColors = {
+    hoodie: "#b9d7f5",
+    dress: "#f6b9d5",
+    sweater: "#d5c0f5",
+    stage: "#55516d",
+    casual: "#c4e8d3",
+    none: "#f6b9d5"
+};
+
+
+// POSITION HELPERS
+
+function getPosition(event) {
+    const rect = stage.getBoundingClientRect();
+
+    return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+    };
+}
+
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(value, max));
+}
+
+
+// CREATE ACCESSORY
+
+function createItem(emoji, x, y, size = 38) {
+
+    const el = document.createElement("div");
+
+    el.className = "dress-item";
+    el.textContent = emoji;
+    el.style.fontSize = size + "px";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.dataset.size = size;
+
+    el.style.zIndex = ++itemCount;
+
+    stage.appendChild(el);
+
+    selectItem(el);
+
+    return el;
+}
+
+
+// SELECT ITEM
+
+function selectItem(el) {
+
+    document.querySelectorAll(".dress-item").forEach(item => {
+        item.classList.remove("selected");
+    });
+
+    selectedItem = el;
+    el.classList.add("selected");
+}
+
+
+// DRAG FROM WARDROBE
+
+document.querySelectorAll(".item:not(.outfit-choice)").forEach(item => {
+
+    item.addEventListener("pointerdown", function(event) {
+
+        event.preventDefault();
+
+        const pos = getPosition(event);
+
+        const el = createItem(
+            this.dataset.emoji,
+            pos.x,
+            pos.y
+        );
+
+        dragging = {
+            element: el,
+            offsetX: 0,
+            offsetY: 0,
+            isNew: true
+        };
+
+        moveItem(event);
+
+    });
+
+});
+
+
+// MOVE EXISTING ACCESSORIES
+
+stage.addEventListener("pointerdown", function(event) {
+
+    const item = event.target.closest(".dress-item");
+
+    if (!item) {
+        if (selectedItem) {
+            selectedItem.classList.remove("selected");
+            selectedItem = null;
+        }
+        return;
+    }
+
+    event.preventDefault();
+
+    selectItem(item);
+
+    const pos = getPosition(event);
+
+    dragging = {
+        element: item,
+        offsetX: pos.x - parseFloat(item.style.left),
+        offsetY: pos.y - parseFloat(item.style.top),
+        isNew: false
+    };
+
+});
+
+
+// GLOBAL POINTER EVENTS
+
+function moveItem(event) {
+
+    if (!dragging) return;
+
+    const pos = getPosition(event);
+    const el = dragging.element;
+
+    const x = pos.x - dragging.offsetX;
+    const y = pos.y - dragging.offsetY;
+
+    el.style.left = clamp(x, 12, stage.clientWidth - 12) + "px";
+    el.style.top = clamp(y, 12, stage.clientHeight - 12) + "px";
+}
+
+document.addEventListener("pointermove", moveItem);
+
+document.addEventListener("pointerup", function(event) {
+
+    if (!dragging) return;
+
+    const el = dragging.element;
+
+    // Remove newly dragged item if released outside stage
+    if (dragging.isNew) {
+
+        const rect = stage.getBoundingClientRect();
+
+        const inside =
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right &&
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom;
+
+        if (!inside) {
+            el.remove();
+            selectedItem = null;
+        }
+    }
+
+    dragging = null;
+
+});
+
+
+// OUTFIT CHOICES
+
+document.querySelectorAll(".outfit-choice").forEach(item => {
+
+    item.addEventListener("pointerdown", function(event) {
+
+        event.preventDefault();
+
+        const type = this.dataset.outfit;
+        const emoji = this.dataset.emoji;
+
+        if (type === "none") {
+            clothes.textContent = "";
+            clothes.style.background = "transparent";
+            clothes.style.borderColor = "transparent";
+            return;
+        }
+
+        clothes.style.background = outfitColors[type];
+        clothes.style.borderColor = "#e8a2c4";
+        clothes.textContent = emoji;
+
+        // Outfit icon stays attached to the body
+    });
+
+});
+
+
+// CHANGE COLOR
+
+document.querySelectorAll(".color-btn").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll(".color-btn").forEach(b =>
+            b.classList.remove("active")
+        );
+
+        this.classList.add("active");
+
+        clothes.style.background = this.dataset.color;
+
+    });
+
+});
+
+
+// RESIZE
+
+function changeSize(amount) {
+
+    if (!selectedItem) return;
+
+    let size = Number(selectedItem.dataset.size);
+    size = clamp(size + amount, 15, 100);
+
+    selectedItem.dataset.size = size;
+    selectedItem.style.fontSize = size + "px";
+
+}
+
+
+// CHANGE LAYER
+
+function layerItem(direction) {
+
+    if (!selectedItem) return;
+
+    let current = Number(selectedItem.style.zIndex) || 10;
+
+    current += direction;
+
+    selectedItem.style.zIndex = clamp(current, 5, 100);
+
+}
+
+
+// DELETE
+
+function deleteSelected() {
+
+    if (!selectedItem) return;
+
+    selectedItem.remove();
+    selectedItem = null;
+
+}
+
+
+// RANDOM
+
+function randomLook() {
+
+    const outfits = [...document.querySelectorAll(".outfit-choice:not([data-outfit='none'])")];
+
+    const randomOutfit = outfits[
+        Math.floor(Math.random() * outfits.length)
+    ];
+
+    randomOutfit.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true })
+    );
+
+    const colors = [...document.querySelectorAll(".color-btn")];
+
+    colors[Math.floor(Math.random() * colors.length)].click();
+
+    document.querySelectorAll(".dress-item").forEach(item => {
+        item.remove();
+    });
+
+    selectedItem = null;
+
+    const accessories = [
+        "🎀", "🎧", "👑", "🌸", "🎤", "💗",
+        "🦋", "⭐", "👔", "🧸", "✨"
+    ];
+
+    const count = Math.floor(Math.random() * 5) + 3;
+
+    for (let i = 0; i < count; i++) {
+
+        const x = 35 + Math.random() * (stage.clientWidth - 70);
+        const y = 35 + Math.random() * (stage.clientHeight - 70);
+
+        createItem(
+            accessories[Math.floor(Math.random() * accessories.length)],
+            x,
+            y,
+            30 + Math.random() * 15
+        );
+
+    }
+
+    if (selectedItem) {
+        selectedItem.classList.remove("selected");
+        selectedItem = null;
+    }
+
+}
+
+
+// RESET
+
+function resetGame() {
+
+    document.querySelectorAll(".dress-item").forEach(item => {
+        item.remove();
+    });
+
+    selectedItem = null;
+
+    clothes.textContent = "♡";
+    clothes.style.background = "#f6b9d5";
+    clothes.style.borderColor = "#e8a2c4";
+
+    document.querySelectorAll(".color-btn").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    document.querySelector(".color-btn").classList.add("active");
+
+}
+
+</script>
+
+</body>
+</html>

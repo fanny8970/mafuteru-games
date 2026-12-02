@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mafumafu Pixel Kart ♡</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff1f7;
+  color: #bd7299;
+  font-family: "Trebuchet MS", sans-serif;
+  text-align: center;
+  user-select: none;
+}
+
+header { padding: 18px 10px 10px; }
+
+h1 {
+  margin: 0;
+  font-size: 27px;
+  color: #d77eaa;
+  text-shadow: 2px 2px #fff;
+}
+
+.subtitle {
+  margin: 7px 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.game-wrap {
+  width: min(100%, 520px);
+  margin: 10px auto;
+  padding: 10px;
+}
+
+.game-box {
+  position: relative;
+  overflow: hidden;
+  border: 5px solid #fff;
+  border-radius: 15px;
+  background: #f9c9df;
+  box-shadow: 0 6px 0 #e9a8c8;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.hud-item {
+  background: #fff9fc;
+  border: 2px solid #f3bad5;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #bd7299;
+  box-shadow: 2px 2px 0 #e9a8c8;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(255,239,248,.88);
+}
+
+.overlay-card {
+  width: 100%;
+  max-width: 310px;
+  padding: 22px 15px;
+  background: #fffafd;
+  border: 3px solid #f2b8d4;
+  border-radius: 16px;
+  box-shadow: 5px 5px 0 #e7a3c4;
+}
+
+.overlay h2 {
+  margin: 0 0 10px;
+  font-size: 23px;
+  color: #d77eaa;
+}
+
+.overlay p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.main-btn {
+  border: 0;
+  border-radius: 9px;
+  background: #e99fc5;
+  color: white;
+  padding: 12px 24px;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #c979a3;
+}
+
+.main-btn:active {
+  transform: translateY(3px);
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px auto 8px;
+}
+
+.control-group {
+  display: flex;
+  gap: 8px;
+}
+
+.control-btn {
+  width: 55px;
+  height: 53px;
+  border: 2px solid #f1b6d2;
+  border-radius: 12px;
+  background: #fffafd;
+  color: #d77eaa;
+  font-size: 21px;
+  font-weight: bold;
+  box-shadow: 0 4px 0 #e5a1c3;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.control-btn:active,
+.control-btn.active {
+  background: #f5c5dd;
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #e5a1c3;
+}
+
+.pedal-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  line-height: 1;
+}
+
+.pedal-btn small {
+  font-size: 10px;
+}
+
+.boost-btn {
+  width: 75px;
+  font-size: 12px;
+  background: #ffe6a8;
+  color: #b68b3e;
+  border-color: #f5d18a;
+  box-shadow: 0 4px 0 #dfbb70;
+}
+
+.help {
+  margin: 12px auto;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #c58aaa;
+}
+
+footer {
+  padding: 8px 10px 20px;
+  font-size: 11px;
+  color: #d39ab8;
+}
+
+@media(max-width:380px) {
+  .controls { gap: 8px; }
+  .control-btn { width: 48px; }
+  .boost-btn { width: 65px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>♡ Mafumafu Pixel Kart ♡</h1>
+  <p class="subtitle">A tiny pink racing adventure!</p>
+</header>
+
+<div class="game-wrap">
+
+<div class="game-box">
+  <canvas id="game" width="360" height="600"></canvas>
+
+  <div class="hud">
+    <div class="hud-item">🏁 LAP <span id="lap">1 / 3</span></div>
+    <div class="hud-item">⭐ <span id="stars">0</span></div>
+    <div class="hud-item">⚡ <span id="speed">0</span></div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="overlay-card">
+      <h2 id="overlayTitle">Mafumafu Kart ♡</h2>
+      <p id="overlayText">
+        Ready to race?<br>
+        Collect stars and beat the other racers!
+      </p>
+      <button class="main-btn" id="startBtn">START RACE ♡</button>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+
+  <div class="control-group">
+    <button class="control-btn" data-key="left">◀</button>
+    <button class="control-btn" data-key="right">▶</button>
+  </div>
+
+  <div class="control-group">
+    <button class="control-btn pedal-btn" data-key="gas">
+      ▲<small>GAS</small>
+    </button>
+
+    <button class="control-btn pedal-btn" data-key="brake">
+      ▼<small>REM</small>
+    </button>
+  </div>
+
+  <button class="control-btn boost-btn" data-key="boost">
+    ⭐ BOOST
+  </button>
+
+</div>
+
+<div class="help">
+  Laptop: W/↑ Gas · S/↓ Rem · A/← D/→ Belok<br>
+  SPACE Boost · HP: Gunakan tombol di bawah game
+</div>
+
+</div>
+
+<footer>
+  Made with ♡ for Mafumafu and Mafuteru
+</footer>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+ctx.imageSmoothingEnabled = false;
+
+const W = canvas.width;
+const H = canvas.height;
+
+const lapText = document.getElementById("lap");
+const starText = document.getElementById("stars");
+const speedText = document.getElementById("speed");
+
+const overlay = document.getElementById("overlay");
+const overlayTitle = document.getElementById("overlayTitle");
+const overlayText = document.getElementById("overlayText");
+const startBtn = document.getElementById("startBtn");
+
+const keys = {
+  left: false,
+  right: false,
+  gas: false,
+  brake: false,
+  boost: false
+};
+
+let running = false;
+let animationId;
+
+let roadScroll = 0;
+let distance = 0;
+let totalStars = 0;
+let lap = 1;
+let boostTimer = 0;
+let collisionTimer = 0;
+
+const LAP_DISTANCE = 1800;
+const TOTAL_LAPS = 3;
+
+const road = {
+  left: 45,
+  right: 315,
+  width: 270
+};
+
+const player = {
+  x: 180,
+  y: 465,
+  speed: 0,
+  color: "#f4a6ca"
+};
+
+const opponents = [
+  { x:115, y:180, color:"#425d9b", speed:3.2, phase:0 },
+  { x:245, y:90, color:"#e65c70", speed:3.5, phase:2 },
+  { x:180, y:20, color:"#64b68b", speed:3.1, phase:4 }
+];
+
+let stars = [];
+
+function randomStar() {
+  return {
+    x: road.left + 35 + Math.random() * (road.width - 70),
+    y: -Math.random() * 900,
+    collected: false
+  };
+}
+
+function resetGame() {
+  player.x = 180;
+  player.speed = 0;
+
+  roadScroll = 0;
+  distance = 0;
+  totalStars = 0;
+  lap = 1;
+  boostTimer = 0;
+  collisionTimer = 0;
+
+  opponents[0].x = 115;
+  opponents[0].y = 180;
+  opponents[1].x = 245;
+  opponents[1].y = 90;
+  opponents[2].x = 180;
+  opponents[2].y = 20;
+
+  stars = [];
+
+  for (let i = 0; i < 8; i++) {
+    stars.push(randomStar());
+  }
+
+  Object.keys(keys).forEach(k => keys[k] = false);
+  updateHUD();
+}
+
+function updateHUD() {
+  lapText.textContent = Math.min(lap, TOTAL_LAPS) + " / " + TOTAL_LAPS;
+  starText.textContent = totalStars;
+  speedText.textContent = boostTimer > 0
+    ? "BOOST!"
+    : Math.round(player.speed * 10);
+}
+
+function rect(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), w, h);
+}
+
+function drawBackground() {
+  rect(0, 0, W, H, "#bfe5c8");
+
+  for (let i = 0; i < 18; i++) {
+    const x = (i * 47 + 20) % W;
+    const y = (i * 83 + roadScroll * .7) % H;
+
+    rect(x,y,4,4,"#fff7fb");
+    rect(x+4,y,4,4,"#f7b6d5");
+    rect(x,y+4,4,4,"#f7b6d5");
+    rect(x+4,y+4,4,4,"#fff7fb");
+  }
+
+  rect(road.left,0,road.width,H,"#777783");
+  rect(road.left,0,7,H,"#fff8fc");
+  rect(road.right-7,0,7,H,"#fff8fc");
+
+  rect(road.left+7,0,5,H,"#f3a9ce");
+  rect(road.right-12,0,5,H,"#f3a9ce");
+
+  const dashHeight = 35;
+  const gap = 32;
+  const offset = roadScroll % (dashHeight+gap);
+
+  for(let y=-dashHeight;y<H;y+=dashHeight+gap) {
+    const yy = y+offset;
+    rect(road.left+90,yy,5,dashHeight,"#fff4fa");
+    rect(road.left+175,yy,5,dashHeight,"#fff4fa");
+  }
+
+  for(let y=-40;y<H;y+=120) {
+    const yy = (y+roadScroll*.8)%(H+120);
+    drawFlower(20,yy);
+    drawFlower(330,yy+45);
+  }
+}
+
+function drawFlower(x,y) {
+  rect(x,y,8,8,"#fff");
+  rect(x-4,y+4,8,8,"#f7a9cf");
+  rect(x+4,y+4,8,8,"#f7a9cf");
+  rect(x,y-4,8,8,"#f7a9cf");
+  rect(x,y+8,8,8,"#f7a9cf");
+  rect(x+4,y+4,4,4,"#ffe49b");
+}
+
+function drawCar(x,y,color,isPlayer=false) {
+  x=Math.round(x);
+  y=Math.round(y);
+
+  rect(x-13,y+5,30,40,"#55545c");
+
+  rect(x-15,y+7,6,12,"#292936");
+  rect(x+11,y+7,6,12,"#292936");
+  rect(x-15,y+28,6,12,"#292936");
+  rect(x+11,y+28,6,12,"#292936");
+
+  rect(x-12,y,24,42,color);
+  rect(x-9,y-4,18,7,color);
+  rect(x-9,y+37,18,7,color);
+
+  rect(x-10,y-3,20,4,"#fff8fc");
+
+  rect(x-8,y+7,16,9,"#9fd9e8");
+  rect(x-8,y+20,16,8,"#9fd9e8");
+
+  rect(x-2,y+7,4,9,"#d7f4fa");
+  rect(x-2,y+20,4,8,"#d7f4fa");
+
+  rect(x-9,y-2,5,3,"#fff8bd");
+  rect(x+4,y-2,5,3,"#fff8bd");
+
+  rect(x-9,y+40,5,3,"#f76d91");
+  rect(x+4,y+40,5,3,"#f76d91");
+
+  if(isPlayer) {
+    rect(x-5,y+2,5,4,"#fff");
+    rect(x+1,y+2,5,4,"#fff");
+    rect(x-1,y+3,3,3,"#e97daf");
+
+    rect(x-8,y-8,6,7,"#fff5fb");
+    rect(x+2,y-8,6,7,"#fff5fb");
+    rect(x-6,y-6,3,3,"#f4a6ca");
+    rect(x+3,y-6,3,3,"#f4a6ca");
+  }
+}
+
+function drawStar(x,y) {
+  x=Math.round(x);
+  y=Math.round(y);
+
+  rect(x-4,y-12,8,24,"#ffe58c");
+  rect(x-12,y-4,24,8,"#ffe58c");
+  rect(x-8,y-8,16,16,"#fff3b4");
+  rect(x-4,y-4,8,8,"#fffdf2");
+  rect(x-2,y-9,4,4,"#fff");
+}
+
+function drawStartFinishLine() {
+  const lineY=80;
+  const size=12;
+
+  for(let x=road.left+12;x<road.right-12;x+=size) {
+    for(let y=0;y<2;y++) {
+      const color=((x/size+y)%2===0)?"#fff":"#e98db9";
+      rect(x,lineY+y*size,size,size,color);
+    }
+  }
+}
+
+function update() {
+  if(!running) return;
+
+  // GAS
+  if(keys.gas) {
+    player.speed += .12;
+  } else {
+    player.speed -= .025;
+  }
+
+  // REM
+  if(keys.brake) {
+    player.speed -= .2;
+  }
+
+  // BOOST
+  if(keys.boost && boostTimer<=0) {
+    boostTimer=90;
+  }
+
+  if(boostTimer>0) {
+    player.speed += .08;
+    boostTimer--;
+  }
+
+  const maxSpeed=boostTimer>0?9:7;
+
+  player.speed=Math.max(0,Math.min(maxSpeed,player.speed));
+
+  // BELok
+  if(keys.left) player.x-=4;
+  if(keys.right) player.x+=4;
+
+  player.x=Math.max(
+    road.left+25,
+    Math.min(road.right-25,player.x)
+  );
+
+  roadScroll+=player.speed;
+  distance+=player.speed;
+
+  lap=Math.floor(distance/LAP_DISTANCE)+1;
+
+  if(distance>=LAP_DISTANCE*TOTAL_LAPS) {
+    finishRace();
+    return;
+  }
+
+  // LAWAN
+  opponents.forEach(car=>{
+    car.y+=player.speed-car.speed;
+
+    car.x+=Math.sin(
+      (roadScroll+car.phase*100)/90
+    )*1.2;
+
+    if(car.y>H+60) {
+      car.y=-60-Math.random()*180;
+      car.x=road.left+35+Math.random()*(road.width-70);
+    }
+
+    car.x=Math.max(
+      road.left+25,
+      Math.min(road.right-25,car.x)
+    );
+
+    // TABRAKAN
+    if(
+      Math.abs(player.x-car.x)<25 &&
+      Math.abs(player.y-car.y)<38 &&
+      collisionTimer<=0
+    ) {
+      player.speed=Math.min(player.speed,1.5);
+      collisionTimer=45;
+    }
+  });
+
+  if(collisionTimer>0) collisionTimer--;
+
+  // BINTANG
+  stars.forEach(star=>{
+    star.y+=player.speed;
+
+    if(
+      !star.collected &&
+      Math.abs(player.x-star.x)<24 &&
+      Math.abs(player.y-star.y)<30
+    ) {
+      star.collected=true;
+      totalStars++;
+      boostTimer=Math.max(boostTimer,50);
+    }
+
+    if(star.y>H+20) {
+      Object.assign(star,randomStar());
+    }
+  });
+
+  updateHUD();
+}
+
+function draw() {
+  drawBackground();
+  drawStartFinishLine();
+
+  stars.forEach(star=>{
+    if(!star.collected) drawStar(star.x,star.y);
+  });
+
+  opponents.forEach(car=>{
+    drawCar(car.x,car.y,car.color);
+  });
+
+  drawCar(player.x,player.y,player.color,true);
+
+  if(boostTimer>0) {
+    rect(player.x-7,player.y+45,5,12,"#ffe58c");
+    rect(player.x+2,player.y+45,5,12,"#fff");
+  }
+
+  if(collisionTimer>0) {
+    rect(player.x-22,player.y-15,5,5,"#fff");
+    rect(player.x+18,player.y-10,5,5,"#fff");
+  }
+}
+
+function gameLoop() {
+  update();
+  draw();
+  if(running) {
+    animationId=requestAnimationFrame(gameLoop);
+  }
+}
+
+function startGame() {
+  cancelAnimationFrame(animationId);
+  resetGame();
+
+  running=true;
+  overlay.style.display="none";
+
+  gameLoop();
+}
+
+function finishRace() {
+  running=false;
+
+  overlay.style.display="flex";
+  overlayTitle.textContent="YOU FINISHED! ♡";
+  overlayText.innerHTML=
+    "You completed 3 laps!<br>"+
+    "Stars collected: "+totalStars+"<br>"+
+    "Mafuteru is proud of you!";
+
+  startBtn.textContent="RACE AGAIN ♡";
+}
+
+startBtn.addEventListener("click",startGame);
+
+// KEYBOARD
+function setKeyboard(e,pressed) {
+  const key=e.key.toLowerCase();
+
+  if(key==="arrowleft"||key==="a") {
+    keys.left=pressed;
+    e.preventDefault();
+  }
+
+  if(key==="arrowright"||key==="d") {
+    keys.right=pressed;
+    e.preventDefault();
+  }
+
+  if(key==="arrowup"||key==="w") {
+    keys.gas=pressed;
+    e.preventDefault();
+  }
+
+  if(key==="arrowdown"||key==="s") {
+    keys.brake=pressed;
+    e.preventDefault();
+  }
+
+  if(e.code==="Space") {
+    keys.boost=pressed;
+    e.preventDefault();
+  }
+}
+
+document.addEventListener("keydown",e=>setKeyboard(e,true));
+document.addEventListener("keyup",e=>setKeyboard(e,false));
+
+window.addEventListener("blur",()=>{
+  Object.keys(keys).forEach(k=>keys[k]=false);
+});
+
+// MOBILE BUTTONS
+document.querySelectorAll(".control-btn").forEach(button=>{
+  const key=button.dataset.key;
+
+  button.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    keys[key]=true;
+    button.classList.add("active");
+    button.setPointerCapture(e.pointerId);
+  });
+
+  function release() {
+    keys[key]=false;
+    button.classList.remove("active");
+  }
+
+  button.addEventListener("pointerup",release);
+  button.addEventListener("pointercancel",release);
+  button.addEventListener("lostpointercapture",release);
+});
+
+resetGame();
+draw();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle the Mafuteru 🐱💗</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(160deg, #ffe4ef, #ffd0e4 45%, #f7c6e0);
+    color: #7a3b5c;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    color: #d6488f;
+    text-shadow: 0 2px 0 #fff, 0 0 18px rgba(255,150,200,.9);
+    text-align: center;
+  }
+  h1 span { color: #b23a78; }
+
+  .hud {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .badge {
+    background: rgba(255,255,255,.7);
+    border: 2px solid #ffb3d1;
+    padding: 8px 18px;
+    border-radius: 14px;
+    font-size: .95rem;
+    color: #a04a75;
+    box-shadow: 0 4px 12px rgba(255,150,200,.35);
+  }
+  .badge b { color: #e0569d; font-size: 1.1rem; }
+
+  #puzzle {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: min(88vw, 360px);
+    aspect-ratio: 1 / 1;
+    gap: 4px;
+    padding: 8px;
+    background: #fff0f6;
+    border: 3px solid #ffb3d1;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(230,120,180,.35), inset 0 0 12px rgba(255,180,210,.4);
+  }
+
+  .tile {
+    position: relative;
+    border-radius: 10px;
+    cursor: pointer;
+    background-repeat: no-repeat;
+    background-size: 300% 300%;   /* 3x3 */
+    transition: transform .12s ease, box-shadow .12s ease, outline-color .12s;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tile:hover { transform: scale(1.04); box-shadow: 0 0 14px rgba(255,140,200,.8); }
+  .tile:active { transform: scale(.97); }
+
+  .tile.empty {
+    background: #ffd9e8 !important;
+    cursor: default;
+    box-shadow: inset 0 0 18px rgba(230,120,180,.35);
+  }
+  .tile.empty:hover { transform: none; box-shadow: inset 0 0 18px rgba(230,120,180,.35); }
+
+  .tile.correct { outline-color: rgba(224, 86, 157, .55); }
+
+  #msg {
+    min-height: 1.4em;
+    font-size: 1.05rem;
+    color: #d6488f;
+    text-shadow: 0 1px 0 #fff;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 30px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #ff9ec7, #ff6fb0);
+    box-shadow: 0 6px 18px rgba(255,120,180,.55);
+    transition: transform .15s, box-shadow .15s;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,120,180,.7); }
+  button:active { transform: translateY(1px); }
+
+  .win-flash { animation: winPulse .6s ease 3; }
+  @keyframes winPulse {
+    0%,100% { box-shadow: 0 10px 30px rgba(230,120,180,.35); }
+    50%     { box-shadow: 0 0 45px rgba(255,120,180,.95), 0 0 80px rgba(255,180,220,.9); }
+  }
+</style>
+</head>
+<body>
+
+  <h1>🧩 Puzzle the <span>Mafuteru</span> 🐱</h1>
+
+  <div class="hud">
+    <div class="badge">Steps: <b id="moves">0</b></div>
+    <div class="badge">Status: <b id="status">Playing</b></div>
+  </div>
+
+  <div id="puzzle"></div>
+  <div id="msg"></div>
+
+  <button id="restart">🔄 Restart</button>
+
+<script>
+/* ============================================================
+   GAMBAR MAFUTERU — kucing lucu tema soft pink (SVG inline)
+   Tidak butuh internet, selalu tampil.
+   ============================================================ */
+const CAT_SVG = `
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#fff3f8"/>
+      <stop offset="60%" stop-color="#ffdcec"/>
+      <stop offset="100%" stop-color="#ffc4de"/>
+    </radialGradient>
+    <radialGradient id="fur" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#fff6fa"/>
+      <stop offset="100%" stop-color="#ffd9ea"/>
+    </radialGradient>
+    <radialGradient id="cheek" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff9fc6" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#ff9fc6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Latar -->
+  <rect width="600" height="600" fill="url(#bg)"/>
+
+  <!-- Hati dekorasi -->
+  <g fill="#ff9fc6" opacity=".55">
+    <path d="M90 120c-10-14-34-10-34 12 0 18 22 30 34 40 12-10 34-22 34-40 0-22-24-26-34-12z"/>
+    <path d="M500 90c-7-10-24-7-24 8 0 13 16 22 24 29 8-7 24-16 24-29 0-15-17-18-24-8z" opacity=".8"/>
+    <path d="M520 470c-6-9-22-6-22 7 0 12 15 20 22 26 7-6 22-14 22-26 0-13-16-16-22-7z" opacity=".7"/>
+    <path d="M70 430c-5-7-18-5-18 6 0 10 12 16 18 21 6-5 18-11 18-21 0-11-13-13-18-6z" opacity=".7"/>
+  </g>
+
+  <!-- Telinga -->
+  <path d="M170 230 L150 120 L260 175 Z" fill="#ffd9ea" stroke="#f3a9c9" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M430 230 L450 120 L340 175 Z" fill="#ffd9ea" stroke="#f3a9c9" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M185 205 L175 155 L235 185 Z" fill="#ffb3d1"/>
+  <path d="M415 205 L425 155 L365 185 Z" fill="#ffb3d1"/>
+
+  <!-- Kepala -->
+  <ellipse cx="300" cy="300" rx="175" ry="160" fill="url(#fur)" stroke="#f3a9c9" stroke-width="6"/>
+
+  <!-- Belang -->
+  <path d="M300 150 v40" stroke="#ffb3d1" stroke-width="12" stroke-linecap="round"/>
+  <path d="M255 158 l-8 36" stroke="#ffb3d1" stroke-width="10" stroke-linecap="round"/>
+  <path d="M345 158 l8 36" stroke="#ffb3d1" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Pipi merona -->
+  <ellipse cx="210" cy="340" rx="42" ry="28" fill="url(#cheek)"/>
+  <ellipse cx="390" cy="340" rx="42" ry="28" fill="url(#cheek)"/>
+
+  <!-- Mata -->
+  <g>
+    <ellipse cx="235" cy="295" rx="26" ry="30" fill="#5a2d43"/>
+    <ellipse cx="365" cy="295" rx="26" ry="30" fill="#5a2d43"/>
+    <circle cx="245" cy="284" r="9" fill="#fff"/>
+    <circle cx="375" cy="284" r="9" fill="#fff"/>
+    <circle cx="228" cy="306" r="4" fill="#ffd9ea"/>
+    <circle cx="358" cy="306" r="4" fill="#ffd9ea"/>
+  </g>
+
+  <!-- Hidung -->
+  <path d="M300 340 l-14 12 h28 z" fill="#ff7fb4"/>
+
+  <!-- Mulut :w -->
+  <path d="M300 352 q-18 22 -36 8 M300 352 q18 22 36 8"
+        stroke="#c65a8c" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+  <!-- Kumis -->
+  <g stroke="#e88ab3" stroke-width="5" stroke-linecap="round" opacity=".9">
+    <path d="M170 320 l-60 -14"/>
+    <path d="M170 340 l-62 4"/>
+    <path d="M430 320 l60 -14"/>
+    <path d="M430 340 l62 4"/>
+  </g>
+
+  <!-- Badan & cakar -->
+  <path d="M180 445 q120 -55 240 0 q40 60 -20 105 H200 q-60 -45 -20 -105z"
+        fill="#fff6fa" stroke="#f3a9c9" stroke-width="6"/>
+  <ellipse cx="255" cy="520" rx="34" ry="24" fill="#ffd9ea" stroke="#f3a9c9" stroke-width="4"/>
+  <ellipse cx="345" cy="520" rx="34" ry="24" fill="#ffd9ea" stroke="#f3a9c9" stroke-width="4"/>
+
+  <!-- Pita -->
+  <g transform="translate(395 210) rotate(18)">
+    <path d="M0 0 q-42 -30 -52 0 q10 30 52 0z" fill="#ff6fb0"/>
+    <path d="M0 0 q42 -30 52 0 q-10 30 -52 0z" fill="#ff6fb0"/>
+    <circle cx="0" cy="0" r="11" fill="#ffb3d1" stroke="#e0569d" stroke-width="3"/>
+  </g>
+</svg>`;
+
+// ubah SVG jadi data URL
+const IMAGE_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CAT_SVG);
+
+const SIZE = 3;
+const TOTAL = SIZE * SIZE;
+const EMPTY = TOTAL - 1;
+
+const puzzleEl = document.getElementById('puzzle');
+const movesEl  = document.getElementById('moves');
+const statusEl = document.getElementById('status');
+const msgEl    = document.getElementById('msg');
+const restartBtn = document.getElementById('restart');
+
+let board = [];
+let moves = 0;
+let solved = false;
+
+function init() {
+  moves = 0;
+  solved = false;
+  movesEl.textContent = '0';
+  statusEl.textContent = 'Playing';
+  msgEl.textContent = '';
+  puzzleEl.classList.remove('win-flash');
+
+  board = [...Array(TOTAL).keys()];
+  shuffleBoard();
+  render();
+}
+
+function shuffleBoard() {
+  let emptyPos = EMPTY;
+  let lastMove = -1;
+
+  for (let i = 0; i < 300; i++) {
+    const neighbors = getNeighbors(emptyPos).filter(p => p !== lastMove);
+    const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+    board[emptyPos] = board[pick];
+    board[pick] = EMPTY;
+    lastMove = emptyPos;
+    emptyPos = pick;
+  }
+
+  if (isSolved()) shuffleBoard();
+}
+
+function getNeighbors(pos) {
+  const r = Math.floor(pos / SIZE);
+  const c = pos % SIZE;
+  const res = [];
+  if (r > 0) res.push(pos - SIZE);
+  if (r < SIZE - 1) res.push(pos + SIZE);
+  if (c > 0) res.push(pos - 1);
+  if (c < SIZE - 1) res.push(pos + 1);
+  return res;
+}
+
+function render() {
+  puzzleEl.innerHTML = '';
+
+  for (let pos = 0; pos < TOTAL; pos++) {
+    const piece = board[pos];
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+
+    if (piece === EMPTY) {
+      tile.classList.add('empty');
+    } else {
+      const row = Math.floor(piece / SIZE);
+      const col = piece % SIZE;
+      const x = (col / (SIZE - 1)) * 100;
+      const y = (row / (SIZE - 1)) * 100;
+
+      tile.style.backgroundImage = `url("${IMAGE_URL}")`;
+      tile.style.backgroundPosition = `${x}% ${y}%`;
+
+      if (piece === pos) tile.classList.add('correct');
+      tile.addEventListener('click', () => onTileClick(pos));
+    }
+
+    puzzleEl.appendChild(tile);
+  }
+}
+
+function onTileClick(pos) {
+  if (solved) return;
+
+  const emptyPos = board.indexOf(EMPTY);
+  if (!getNeighbors(pos).includes(emptyPos)) return;
+
+  board[emptyPos] = board[pos];
+  board[pos] = EMPTY;
+
+  moves++;
+  movesEl.textContent = moves;
+
+  render();
+
+  if (isSolved()) {
+    solved = true;
+    statusEl.textContent = 'Selesai! 🎉';
+    msgEl.textContent = `Selamat! Mafuteru tersusun dalam ${moves} langkah! 🐱💗`;
+    puzzleEl.classList.add('win-flash');
+  }
+}
+
+function isSolved() {
+  for (let i = 0; i < TOTAL; i++) {
+    if (board[i] !== i) return false;
+  }
+  return true;
+}
+
+restartBtn.addEventListener('click', init);
+init();
+</script>
+</body>
+</html>

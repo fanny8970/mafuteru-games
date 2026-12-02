@@ -1,0 +1,917 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mafumafu Music Memory ♡</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --pink: #f5a9cd;
+  --dark-pink: #d875a8;
+  --light-pink: #fff0f7;
+  --text: #9c6084;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", sans-serif;
+  background:
+    radial-gradient(circle at 10% 10%, #ffe0ef, transparent 30%),
+    radial-gradient(circle at 90% 90%, #fce0f0, transparent 30%),
+    #fff7fb;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 24px 16px 40px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  color: #d875a8;
+  font-size: clamp(26px, 5vw, 42px);
+  margin: 0;
+  text-shadow: 2px 3px 0 white;
+}
+
+.header p {
+  font-size: 13px;
+  margin: 8px 0;
+  letter-spacing: 1px;
+}
+
+.game-card {
+  background: rgba(255,255,255,.92);
+  border: 3px solid #f9d6e8;
+  border-radius: 30px;
+  padding: 24px;
+  box-shadow: 0 12px 35px #e9b6d055;
+}
+
+.top-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.stat {
+  background: #fff1f8;
+  border: 2px solid #f9d9e9;
+  border-radius: 17px;
+  text-align: center;
+  padding: 12px 5px;
+}
+
+.stat small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+  color: #c18aa8;
+}
+
+.stat strong {
+  font-size: 22px;
+  color: #d875a8;
+}
+
+.mascot-area {
+  text-align: center;
+  margin: 5px 0 20px;
+}
+
+.cat {
+  width: 140px;
+  height: 140px;
+  margin: auto;
+  animation: float 2.5s ease-in-out infinite;
+}
+
+.cat svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 3px #e7a8c455);
+}
+
+.cat.jump {
+  animation: jump .45s ease;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes jump {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-22px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.mascot-name {
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 4px;
+  color: #d875a8;
+}
+
+.speech {
+  display: inline-block;
+  max-width: 90%;
+  background: #fff0f7;
+  border: 2px solid #f8d2e5;
+  border-radius: 18px;
+  padding: 10px 18px;
+  font-size: 13px;
+  margin-top: 12px;
+  min-height: 38px;
+}
+
+.status {
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  min-height: 25px;
+  margin: 15px 0;
+}
+
+.status.playing { color: #c86a9d; }
+.status.success { color: #75a98a; }
+.status.error { color: #d56f8c; }
+
+.game-board {
+  max-width: 440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.music-btn {
+  aspect-ratio: 1 / .82;
+  border: 4px solid white;
+  border-radius: 25px;
+  font-size: clamp(35px, 8vw, 55px);
+  box-shadow: 0 6px 0 #e8c5d8;
+  transition: transform .12s, filter .12s;
+  position: relative;
+  overflow: hidden;
+}
+
+.music-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  transition: opacity .1s;
+  pointer-events: none;
+}
+
+.music-btn.active::after {
+  opacity: .38;
+}
+
+.music-btn.active {
+  transform: scale(.94);
+  filter: brightness(1.12);
+  box-shadow: 0 2px 0 #e8c5d8;
+}
+
+.music-btn:disabled {
+  cursor: default;
+}
+
+.music-btn:nth-child(1) { background: #f8c7df; }
+.music-btn:nth-child(2) { background: #d9c9f5; }
+.music-btn:nth-child(3) { background: #c9e9ed; }
+.music-btn:nth-child(4) { background: #f9e0b8; }
+
+.music-btn span {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #9b6685;
+  margin-top: 8px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.main-btn {
+  border: none;
+  background: linear-gradient(135deg, #f5a9cd, #df85b5);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 5px 0 #c96e9e;
+  transition: .15s;
+}
+
+.main-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #c96e9e;
+}
+
+.secondary-btn {
+  border: 2px solid #f2c9df;
+  background: white;
+  color: #c779a5;
+  padding: 12px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.secondary-btn:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.progress-area {
+  max-width: 440px;
+  margin: 22px auto 0;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 7px;
+  color: #c18aa8;
+}
+
+.progress-bar {
+  height: 10px;
+  background: #fbe2ef;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f5a9cd, #d875a8);
+  border-radius: 20px;
+  transition: width .25s;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 11px;
+  color: #c18aa8;
+}
+
+.heart {
+  color: #e58bb9;
+}
+
+@media(max-width:500px) {
+  .container {
+    padding: 15px 10px 30px;
+  }
+
+  .game-card {
+    padding: 17px 12px;
+    border-radius: 24px;
+  }
+
+  .top-stats {
+    gap: 6px;
+  }
+
+  .stat {
+    padding: 10px 3px;
+    border-radius: 13px;
+  }
+
+  .stat strong {
+    font-size: 19px;
+  }
+
+  .stat small {
+    font-size: 9px;
+  }
+
+  .game-board {
+    gap: 12px;
+  }
+
+  .music-btn {
+    border-radius: 20px;
+  }
+
+  .main-btn {
+    padding: 13px 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header class="header">
+  <h1>♡ Mafumafu Music Memory ♡</h1>
+  <p>LISTEN • REMEMBER • REPEAT</p>
+</header>
+
+<main class="game-card">
+
+<section class="top-stats">
+  <div class="stat">
+    <small>LEVEL</small>
+    <strong id="level">1</strong>
+  </div>
+
+  <div class="stat">
+    <small>SCORE</small>
+    <strong id="score">0</strong>
+  </div>
+
+  <div class="stat">
+    <small>COMBO</small>
+    <strong id="combo">0</strong>
+  </div>
+
+  <div class="stat">
+    <small>BEST</small>
+    <strong id="best">0</strong>
+  </div>
+</section>
+
+<section class="mascot-area">
+
+<div class="cat" id="cat">
+
+
+<svg viewBox="0 0 150 150"
+     xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Telinga putih, bagian dalam soft pink -->
+  <path d="M25 65 L17 15 Q16 7 26 12 L62 43 Z"
+        fill="#ffffff"
+        stroke="#e9c9da"
+        stroke-width="3"
+        stroke-linejoin="round"/>
+
+  <path d="M125 65 L133 15 Q134 7 124 12 L88 43 Z"
+        fill="#ffffff"
+        stroke="#e9c9da"
+        stroke-width="3"
+        stroke-linejoin="round"/>
+
+  <path d="M29 43 L25 22 L46 42 Z"
+        fill="#f6c3dd"/>
+
+  <path d="M121 43 L125 22 L104 42 Z"
+        fill="#f6c3dd"/>
+
+  <!-- Badan -->
+  <ellipse cx="75" cy="105" rx="48" ry="37"
+           fill="#ffffff"
+           stroke="#e9c9da"
+           stroke-width="3"/>
+
+  <!-- Kepala -->
+  <ellipse cx="75" cy="65" rx="49" ry="43"
+           fill="#ffffff"
+           stroke="#e9c9da"
+           stroke-width="3"/>
+
+  <!-- Mata -->
+  <ellipse cx="57" cy="66" rx="5" ry="7"
+           fill="#9c7890"/>
+
+  <ellipse cx="93" cy="66" rx="5" ry="7"
+           fill="#9c7890"/>
+
+  <!-- Hidung pink -->
+  <path d="M72 76 Q75 72 78 76 Q75 81 72 76"
+        fill="#e9a6c8"/>
+
+  <!-- Mulut -->
+  <path d="M75 80 Q68 87 63 81
+           M75 80 Q82 87 87 81"
+        fill="none"
+        stroke="#c99ab5"
+        stroke-width="2"
+        stroke-linecap="round"/>
+
+  <!-- Pipi -->
+  <ellipse cx="43" cy="78" rx="9" ry="5"
+           fill="#f7c3dc"/>
+
+  <ellipse cx="107" cy="78" rx="9" ry="5"
+           fill="#f7c3dc"/>
+
+  <!-- Pita di leher -->
+  <path d="M75 104
+           L59 94
+           Q54 91 55 101
+           Q58 111 75 108 Z"
+        fill="#f3b6d3"
+        stroke="#e9a4c6"
+        stroke-width="2"/>
+
+  <path d="M75 104
+           L91 94
+           Q96 91 95 101
+           Q92 111 75 108 Z"
+        fill="#f3b6d3"
+        stroke="#e9a4c6"
+        stroke-width="2"/>
+
+  <circle cx="75" cy="104" r="6"
+          fill="#f8d8e9"
+          stroke="#e9a4c6"
+          stroke-width="2"/>
+
+  <!-- Kaki -->
+  <ellipse cx="45" cy="125" rx="15" ry="10"
+           fill="#ffffff"
+           stroke="#e9c9da"
+           stroke-width="3"/>
+
+  <ellipse cx="105" cy="125" rx="15" ry="10"
+           fill="#ffffff"
+           stroke="#e9c9da"
+           stroke-width="3"/>
+
+</svg>
+
+</div>
+
+<div class="mascot-name">MAFUTERU ♡</div>
+
+<div class="speech" id="speech">
+  Let's play together! nya~
+</div>
+
+</section>
+
+<div class="status" id="status">
+  Click START to Play!
+</div>
+
+<section class="game-board">
+
+<button class="music-btn" data-id="0" disabled>
+  🎤
+  <span>VOCAL</span>
+</button>
+
+<button class="music-btn" data-id="1" disabled>
+  🎹
+  <span>PIANO</span>
+</button>
+
+<button class="music-btn" data-id="2" disabled>
+  🎧
+  <span>HEADPHONE</span>
+</button>
+
+<button class="music-btn" data-id="3" disabled>
+  🎵
+  <span>MUSIC</span>
+</button>
+
+</section>
+
+<div class="progress-area">
+
+<div class="progress-label">
+  <span>MEMORY PROGRESS</span>
+  <span id="progressText">0 / 0</span>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+</div>
+
+<div class="controls">
+  <button class="main-btn" id="startBtn">
+    START GAME ♡
+  </button>
+
+  <button class="secondary-btn" id="repeatBtn" disabled>
+    🔁 Repeat
+  </button>
+
+  <button class="secondary-btn" id="soundBtn">
+    🔊 Sound ON
+  </button>
+</div>
+
+</main>
+
+<footer class="footer">
+  Made with <span class="heart">♥</span> for Mafumafu fans
+  <br><br>
+  Remember the melody, become the memory master!
+</footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const levelText = $("level");
+const scoreText = $("score");
+const comboText = $("combo");
+const bestText = $("best");
+
+const statusText = $("status");
+const speechText = $("speech");
+
+const startBtn = $("startBtn");
+const repeatBtn = $("repeatBtn");
+const soundBtn = $("soundBtn");
+
+const progressFill = $("progressFill");
+const progressText = $("progressText");
+
+const cat = $("cat");
+const buttons = document.querySelectorAll(".music-btn");
+
+let level = 1;
+let score = 0;
+let combo = 0;
+let best = Number(localStorage.getItem("mafuteruBest")) || 0;
+
+let sequence = [];
+let playerIndex = 0;
+
+let playingSequence = false;
+let acceptingInput = false;
+let gameStarted = false;
+let soundEnabled = true;
+
+let audioContext = null;
+
+const notes = [
+  523.25,
+  659.25,
+  783.99,
+  987.77
+];
+
+bestText.textContent = best;
+
+/* AUDIO */
+
+function initAudio() {
+  if (!audioContext) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+
+    if (AC) audioContext = new AC();
+  }
+
+  if (audioContext && audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+}
+
+function playTone(id) {
+  if (!soundEnabled) return;
+
+  initAudio();
+
+  if (!audioContext) return;
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.value = notes[id];
+
+  gain.gain.setValueAtTime(
+    0.0001,
+    audioContext.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.18,
+    audioContext.currentTime + 0.03
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    audioContext.currentTime + 0.35
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.36);
+}
+
+/* UI */
+
+function setStatus(text, type = "") {
+  statusText.textContent = text;
+  statusText.className = "status " + type;
+}
+
+function setSpeech(text) {
+  speechText.textContent = text;
+}
+
+function updateStats() {
+  levelText.textContent = level;
+  scoreText.textContent = score;
+  comboText.textContent = combo;
+  bestText.textContent = best;
+}
+
+function updateProgress() {
+  const total = sequence.length;
+
+  progressText.textContent =
+    playerIndex + " / " + total;
+
+  progressFill.style.width =
+    (total ? playerIndex / total * 100 : 0) + "%";
+}
+
+function setButtonsEnabled(enabled) {
+  buttons.forEach(button => {
+    button.disabled = !enabled;
+  });
+}
+
+function animateCat() {
+  cat.classList.remove("jump");
+  void cat.offsetWidth;
+  cat.classList.add("jump");
+}
+
+function flashButton(id) {
+  const button = document.querySelector(
+    '.music-btn[data-id="' + id + '"]'
+  );
+
+  if (!button) return;
+
+  button.classList.add("active");
+
+  setTimeout(() => {
+    button.classList.remove("active");
+  }, 300);
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/* PLAY SEQUENCE */
+
+async function playSequence() {
+  if (!gameStarted || playingSequence) return;
+
+  playingSequence = true;
+  acceptingInput = false;
+
+  setButtonsEnabled(false);
+  repeatBtn.disabled = true;
+
+  playerIndex = 0;
+  updateProgress();
+
+  setStatus("Listen carefully... ♪", "playing");
+  setSpeech("Dengarkan urutannya yaa!");
+
+  await sleep(500);
+
+  for (let i = 0; i < sequence.length; i++) {
+    if (!gameStarted) return;
+
+    const id = sequence[i];
+
+    flashButton(id);
+    playTone(id);
+
+    await sleep(550);
+  }
+
+  if (!gameStarted) return;
+
+  await sleep(300);
+
+  playingSequence = false;
+  acceptingInput = true;
+
+  setButtonsEnabled(true);
+  repeatBtn.disabled = false;
+
+  setStatus(
+    "Your turn! Repeat the melody ♡",
+    "playing"
+  );
+
+  setSpeech("Sekarang giliran kamu!");
+}
+
+/* START */
+
+function startGame() {
+  initAudio();
+
+  level = 1;
+  score = 0;
+  combo = 0;
+
+  sequence = [];
+  playerIndex = 0;
+
+  gameStarted = true;
+  playingSequence = false;
+  acceptingInput = false;
+
+  updateStats();
+
+  startBtn.textContent = "RESTART GAME ♡";
+
+  nextLevel();
+}
+
+function nextLevel() {
+  if (!gameStarted) return;
+
+  level++;
+
+  sequence.push(
+    Math.floor(Math.random() * 4)
+  );
+
+  playerIndex = 0;
+
+  updateStats();
+  updateProgress();
+
+  playSequence();
+}
+
+/* INPUT */
+
+function handleInput(id) {
+  if (!gameStarted || !acceptingInput) return;
+
+  playTone(id);
+  flashButton(id);
+  animateCat();
+
+  if (id === sequence[playerIndex]) {
+
+    playerIndex++;
+    combo++;
+
+    score += 10 + combo * 2;
+
+    if (score > best) {
+      best = score;
+
+      localStorage.setItem(
+        "mafuteruBest",
+        best
+      );
+    }
+
+    updateStats();
+    updateProgress();
+
+    if (playerIndex === sequence.length) {
+
+      acceptingInput = false;
+
+      setButtonsEnabled(false);
+      repeatBtn.disabled = true;
+
+      setStatus(
+        "PERFECT! Level cleared ♡",
+        "success"
+      );
+
+      setSpeech("Nyaa~ You're Master!");
+
+      score += level * 20;
+
+      updateStats();
+
+      setTimeout(nextLevel, 1000);
+
+    } else {
+      setStatus("Correct! Keep going ♪", "success");
+    }
+
+  } else {
+
+    combo = 0;
+
+    updateStats();
+
+    acceptingInput = false;
+
+    setButtonsEnabled(false);
+    repeatBtn.disabled = true;
+
+    setStatus("Oops! Wrong melody!", "error");
+    setSpeech("Uh...Try Again nya~");
+
+    setTimeout(gameOver, 900);
+  }
+}
+
+/* GAME OVER */
+
+function gameOver() {
+  gameStarted = false;
+  acceptingInput = false;
+  playingSequence = false;
+
+  setButtonsEnabled(false);
+  repeatBtn.disabled = true;
+
+  startBtn.textContent = "PLAY AGAIN ♡";
+
+  setStatus(
+    "Game Over! Final score: " + score,
+    "error"
+  );
+
+  setSpeech("Mafuteru Still Proud of You!");
+
+  updateStats();
+}
+
+/* EVENTS */
+
+buttons.forEach(button => {
+  button.addEventListener("click", () => {
+    handleInput(Number(button.dataset.id));
+  });
+});
+
+startBtn.addEventListener("click", startGame);
+
+repeatBtn.addEventListener("click", () => {
+  if (gameStarted && !playingSequence) {
+    playSequence();
+  }
+});
+
+soundBtn.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+
+  soundBtn.textContent = soundEnabled
+    ? "🔊 Sound ON"
+    : "🔇 Sound OFF";
+
+  if (soundEnabled) initAudio();
+});
+
+/* INITIAL */
+
+setButtonsEnabled(false);
+repeatBtn.disabled = true;
+
+updateStats();
+updateProgress();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,717 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whack a Mafuteru ♡</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Quicksand', sans-serif;
+    background: #fff2f8;
+    color: #bd719b;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+.page {
+    min-height: 100vh;
+    padding: 30px 15px 45px;
+    background:
+        radial-gradient(circle at 10% 15%, #ffffff 0 4px, transparent 5px),
+        radial-gradient(circle at 90% 30%, #ffffff 0 5px, transparent 6px),
+        linear-gradient(135deg, #fff5fa, #ffe5f1, #fff7fb);
+    background-size: 65px 65px, 85px 85px, cover;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+/* HEADER */
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.header .tag {
+    display: inline-block;
+    background: white;
+    border: 1px solid #f5c5dc;
+    padding: 7px 18px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.header h1 {
+    font-size: clamp(30px, 6vw, 48px);
+    color: #d77ca9;
+    font-weight: 800;
+    text-shadow: 2px 3px white;
+}
+
+.header p {
+    font-size: 13px;
+    color: #b987a2;
+    margin-top: 8px;
+}
+
+/* DECORATION */
+
+.decor {
+    position: fixed;
+    font-size: 25px;
+    opacity: .55;
+    pointer-events: none;
+    animation: float 3s ease-in-out infinite;
+}
+
+.decor.one { top: 15%; left: 5%; }
+.decor.two { top: 35%; right: 6%; animation-delay: 1s; }
+.decor.three { bottom: 15%; left: 8%; animation-delay: 1.5s; }
+.decor.four { bottom: 20%; right: 8%; }
+
+@keyframes float {
+    50% { transform: translateY(-12px) rotate(10deg); }
+}
+
+/* SCORE BOARD */
+
+.scoreboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.stat {
+    background: rgba(255,255,255,.9);
+    border: 2px solid #f8d2e4;
+    border-radius: 20px;
+    padding: 14px 8px;
+    text-align: center;
+    box-shadow: 0 5px 12px #e9a8c51c;
+}
+
+.stat small {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #c58aa8;
+    margin-bottom: 5px;
+}
+
+.stat strong {
+    font-size: 25px;
+    color: #d77ca9;
+}
+
+/* GAME PANEL */
+
+.game-panel {
+    background: rgba(255,255,255,.75);
+    border: 2px solid white;
+    border-radius: 30px;
+    padding: 22px;
+    box-shadow: 0 12px 30px #d995b52b;
+    position: relative;
+}
+
+.game-title {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.game-title h2 {
+    font-size: 19px;
+    color: #d77ca9;
+}
+
+.game-title p {
+    font-size: 12px;
+    color: #c497af;
+    margin-top: 5px;
+}
+
+/* HOLES */
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px 15px;
+    max-width: 590px;
+    margin: auto;
+}
+
+.hole {
+    height: 125px;
+    background: linear-gradient(180deg, #fce2ef, #f8c9df);
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+    border: 4px solid white;
+    box-shadow:
+        inset 0 7px 10px #d68caf44,
+        0 5px 0 #eab4ce;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* MAFUTERU */
+
+.mole {
+    position: absolute;
+    width: 100%;
+    height: 110px;
+    left: 0;
+    bottom: -110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 76px;
+    cursor: pointer;
+    user-select: none;
+    transition: none;
+}
+
+.mole.up {
+    animation: popUp .22s ease-out forwards;
+}
+
+.mole.down {
+    animation: popDown .22s ease-in forwards;
+}
+
+@keyframes popUp {
+    from { bottom: -110px; }
+    to { bottom: 0; }
+}
+
+@keyframes popDown {
+    from { bottom: 0; }
+    to { bottom: -110px; }
+}
+
+.mole.hit {
+    animation: hitEffect .3s ease forwards;
+}
+
+@keyframes hitEffect {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.35) rotate(-12deg); }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+.hole:after {
+    content: '';
+    position: absolute;
+    bottom: 8px;
+    left: 10%;
+    width: 80%;
+    height: 18px;
+    background: #d78bad;
+    opacity: .3;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* BUTTON */
+
+.start-btn {
+    display: block;
+    margin: 28px auto 5px;
+    padding: 14px 38px;
+    background: linear-gradient(135deg, #f2a8cb, #d77eac);
+    color: white;
+    border: 3px solid white;
+    border-radius: 40px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #cf83aa;
+    transition: .2s;
+}
+
+.start-btn:hover {
+    transform: translateY(-3px);
+}
+
+.start-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.start-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* INSTRUCTION */
+
+.instruction {
+    background: #fff5fa;
+    border: 1px dashed #eab2cf;
+    padding: 15px;
+    border-radius: 18px;
+    text-align: center;
+    margin-top: 23px;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* MESSAGE */
+
+.message {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 20px;
+    margin-top: 12px;
+    color: #d77ca9;
+}
+
+/* RESULT */
+
+.result {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #bd719b66;
+    backdrop-filter: blur(5px);
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.result-card {
+    background: #fff7fb;
+    border: 4px solid white;
+    border-radius: 30px;
+    padding: 35px 25px;
+    text-align: center;
+    max-width: 350px;
+    width: 100%;
+    box-shadow: 0 10px 40px #9e5c7c40;
+    animation: appear .4s ease;
+}
+
+@keyframes appear {
+    from { transform: scale(.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.result-card .cat {
+    font-size: 75px;
+}
+
+.result-card h2 {
+    color: #d77ca9;
+    margin: 12px 0;
+}
+
+.result-card p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #b987a2;
+}
+
+.final-score {
+    font-size: 42px;
+    font-weight: 800;
+    color: #d77ca9;
+    margin: 15px;
+}
+
+.footer {
+    text-align: center;
+    font-size: 11px;
+    margin-top: 25px;
+    color: #c18ca9;
+}
+
+/* MOBILE */
+
+@media(max-width: 500px) {
+    .page { padding: 25px 12px; }
+
+    .game-panel { padding: 15px 10px 20px; }
+
+    .game-grid {
+        gap: 18px 9px;
+    }
+
+    .hole { height: 100px; }
+
+    .mole {
+        height: 90px;
+        font-size: 60px;
+    }
+
+    .scoreboard { gap: 7px; }
+
+    .stat strong { font-size: 21px; }
+
+    .decor { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<div class="decor one">♡</div>
+<div class="decor two">✧</div>
+<div class="decor three">🎀</div>
+<div class="decor four">🐾</div>
+
+<div class="container">
+
+<header class="header">
+    <div class="tag">♡ MAFUMAFU'S LITTLE WORLD ♡</div>
+    <h1>Whack a Mafuteru!</h1>
+    <p>Catch the little kitty before it disappears! ♡</p>
+</header>
+
+<!-- SCORE -->
+
+<div class="scoreboard">
+
+    <div class="stat">
+        <small>⏱ TIME</small>
+        <strong id="time">50</strong>
+    </div>
+
+    <div class="stat">
+        <small>♡ SCORE</small>
+        <strong id="score">0</strong>
+    </div>
+
+    <div class="stat">
+        <small>✧ COMBO</small>
+        <strong id="combo">0</strong>
+    </div>
+
+</div>
+
+<!-- GAME -->
+
+<div class="game-panel">
+
+    <div class="game-title">
+        <h2>Find Mafuteru! 🐱</h2>
+        <p>Tap the kitty as fast as you can!</p>
+    </div>
+
+    <div class="game-grid" id="gameGrid">
+
+        <div class="hole"><div class="mole">🐱</div></div>
+        <div class="hole"><div class="mole">🐱</div></div>
+        <div class="hole"><div class="mole">🐱</div></div>
+        <div class="hole"><div class="mole">🐱</div></div>
+        <div class="hole"><div class="mole">🐱</div></div>
+        <div class="hole"><div class="mole">🐱</div></div>
+        <div class="hole"><div class="mole">🐱</div></div>
+        <div class="hole"><div class="mole">🐱</div></div>
+        <div class="hole"><div class="mole">🐱</div></div>
+
+    </div>
+
+    <div class="message" id="message">
+        Ready to catch Mafuteru? ♡
+    </div>
+
+    <button class="start-btn" id="startBtn" onclick="startGame()">
+        PLAY GAME ♡
+    </button>
+
+</div>
+
+<div class="instruction">
+    🎀 <b>HOW TO PLAY</b> 🎀<br>
+    1. Click PLAY GAME to start.<br>
+    2. Mafuteru will pop up randomly!<br>
+    3. Tap the kitty before it hides.<br>
+    4. Catch continuously to build your combo!<br>
+    <b>⏱ You only have 50 seconds!</b>
+</div>
+
+<div class="footer">
+    Made with ♡ for Mafumafu fans
+</div>
+
+</div>
+</div>
+
+<!-- RESULT POPUP -->
+
+<div class="result" id="result">
+    <div class="result-card">
+        <div class="cat">🐱🎀</div>
+        <h2>Time's Up!</h2>
+        <p>Mafuteru had so much fun playing with you!</p>
+
+        <div class="final-score" id="finalScore">0</div>
+
+        <p id="resultText">Amazing job! ♡</p>
+
+        <button class="start-btn" onclick="restartGame()">
+            PLAY AGAIN ♡
+        </button>
+    </div>
+</div>
+
+<script>
+
+// GAME VARIABLES
+
+const holes = document.querySelectorAll('.hole');
+const timeDisplay = document.getElementById('time');
+const scoreDisplay = document.getElementById('score');
+const comboDisplay = document.getElementById('combo');
+const message = document.getElementById('message');
+const startBtn = document.getElementById('startBtn');
+
+let score = 0;
+let combo = 0;
+let timeLeft = 50;
+
+let gameRunning = false;
+let activeHole = null;
+
+let gameTimer;
+let moleTimer;
+let hideTimer;
+
+let moleDuration = 850;
+
+// RANDOM HOLE
+
+function randomHole() {
+    let index;
+
+    do {
+        index = Math.floor(Math.random() * holes.length);
+    } while (holes[index] === activeHole && holes.length > 1);
+
+    return holes[index];
+}
+
+// SHOW MAFUTERU
+
+function showMole() {
+
+    if (!gameRunning) return;
+
+    const hole = randomHole();
+    const mole = hole.querySelector('.mole');
+
+    activeHole = hole;
+
+    mole.classList.remove('down', 'hit', 'up');
+
+    // Restart animation
+    void mole.offsetWidth;
+
+    mole.classList.add('up');
+
+    // Random time before disappearing
+    const duration = Math.max(
+        450,
+        moleDuration - Math.min(score * 8, 300)
+    );
+
+    hideTimer = setTimeout(() => {
+
+        if (!gameRunning) return;
+
+        mole.classList.remove('up');
+        mole.classList.add('down');
+
+        combo = 0;
+        comboDisplay.textContent = combo;
+
+        message.textContent = "Oops! Mafuteru escaped! 🐾";
+
+        setTimeout(() => {
+            mole.classList.remove('down');
+        }, 230);
+
+        activeHole = null;
+
+        scheduleNext();
+
+    }, duration);
+
+}
+
+// NEXT APPEARANCE
+
+function scheduleNext() {
+    if (!gameRunning) return;
+
+    clearTimeout(moleTimer);
+
+    moleTimer = setTimeout(() => {
+        showMole();
+    }, 200 + Math.random() * 350);
+}
+
+// CATCH MAFUTERU
+
+holes.forEach(hole => {
+
+    const mole = hole.querySelector('.mole');
+
+    mole.addEventListener('click', function(e) {
+
+        e.stopPropagation();
+
+        if (!gameRunning) return;
+        if (!mole.classList.contains('up')) return;
+
+        clearTimeout(hideTimer);
+        clearTimeout(moleTimer);
+
+        // HIT ANIMATION
+        mole.classList.remove('up');
+        mole.classList.add('hit');
+
+        score += 10;
+        combo++;
+
+        scoreDisplay.textContent = score;
+        comboDisplay.textContent = combo;
+
+        if (combo >= 5) {
+            message.textContent = "WOW! " + combo + " COMBO! 💗";
+        } else {
+            message.textContent = "YAY! You caught Mafuteru! ♡";
+        }
+
+        activeHole = null;
+
+        setTimeout(() => {
+            mole.classList.remove('hit');
+        }, 300);
+
+        scheduleNext();
+
+    });
+
+});
+
+// START GAME
+
+function startGame() {
+
+    if (gameRunning) return;
+
+    score = 0;
+    combo = 0;
+    timeLeft = 50;
+
+    gameRunning = true;
+
+    scoreDisplay.textContent = score;
+    comboDisplay.textContent = combo;
+    timeDisplay.textContent = timeLeft;
+
+    startBtn.disabled = true;
+    startBtn.textContent = "PLAYING... ♡";
+
+    message.textContent = "Catch them all! 🐱";
+
+    document.getElementById('result').style.display = 'none';
+
+    holes.forEach(hole => {
+        const mole = hole.querySelector('.mole');
+        mole.className = 'mole';
+    });
+
+    showMole();
+
+    gameTimer = setInterval(() => {
+
+        timeLeft--;
+
+        timeDisplay.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+            endGame();
+        }
+
+    }, 1000);
+
+}
+
+// END GAME
+
+function endGame() {
+
+    gameRunning = false;
+
+    clearInterval(gameTimer);
+    clearTimeout(moleTimer);
+    clearTimeout(hideTimer);
+
+    holes.forEach(hole => {
+        const mole = hole.querySelector('.mole');
+        mole.className = 'mole';
+    });
+
+    activeHole = null;
+
+    startBtn.disabled = false;
+    startBtn.textContent = "PLAY AGAIN ♡";
+
+    document.getElementById('finalScore').textContent = score;
+
+    let resultText = "";
+
+    if (score >= 300) {
+        resultText = "OMG! You're a Mafuteru master! 👑";
+    } else if (score >= 150) {
+        resultText = "Amazing! You're super fast! 💗";
+    } else if (score >= 50) {
+        resultText = "Good job! Mafuteru loves you! 🎀";
+    } else {
+        resultText = "Keep practicing! You can do it! ♡";
+    }
+
+    document.getElementById('resultText').textContent = resultText;
+
+    document.getElementById('result').style.display = 'flex';
+
+}
+
+// RESTART
+
+function restartGame() {
+    document.getElementById('result').style.display = 'none';
+    startGame();
+}
+
+</script>
+
+</body>
+</html>
